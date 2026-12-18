@@ -48,7 +48,7 @@ We have several connectors from SQL to Python that are “flavour” dependant. 
 I like to take a step back, and use a package that is not dependant of the brand of database we will install. For that my favourite is SQLAlchemy">
 	<meta itemprop="datePublished" content="2020-06-09T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2020-06-09T00:00:00+00:00">
-	<meta itemprop="wordCount" content="343">
+	<meta itemprop="wordCount" content="341">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Sql,Python,Cpp">
 
@@ -198,8 +198,8 @@ I like to take a step back, and use a package that is not dependant of the brand
 </span></span></code></pre></div><h2 id="connecting-to-the-database">Connecting to the database</h2>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>database <span style="color:#f92672">=</span> db<span style="color:#f92672">.</span>create_engine(<span style="color:#e6db74">&#39;mysql+pymysql://user:password@localhost/datab&#39;</span>)
 </span></span></code></pre></div><h2 id="creating-a-table">Creating a table</h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>execute(
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>begin() <span style="color:#66d9ef">as</span> connection:
+</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>exec_driver_sql(
 </span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;CREATE TABLE Pets (</span><span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        PetID int NOT NULL AUTO_INCREMENT,</span><span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        Name varchar(50) NOT NULL,</span><span style="color:#ae81ff">\
@@ -208,14 +208,14 @@ I like to take a step back, and use a package that is not dependant of the brand
 </span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        )&#34;</span>
 </span></span><span style="display:flex;"><span>    )
 </span></span></code></pre></div><h2 id="adding-entries">Adding entries</h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;INSERT into Pets(Name, Category) values (&#39;Luna&#39;, &#39;Dog&#39;)&#34;</span>)
-</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;INSERT into Pets(Name, Category) values (&#39;Silvester&#39;, &#39;Cat&#39;)&#34;</span>)
-</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;INSERT into Pets(Name, Category) values (&#39;Twetee&#39;, &#39;Bird&#39;)&#34;</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>begin() <span style="color:#66d9ef">as</span> connection:
+</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;INSERT into Pets(Name, Category) values (&#39;Luna&#39;, &#39;Dog&#39;)&#34;</span>)
+</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;INSERT into Pets(Name, Category) values (&#39;Silvester&#39;, &#39;Cat&#39;)&#34;</span>)
+</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;INSERT into Pets(Name, Category) values (&#39;Twetee&#39;, &#39;Bird&#39;)&#34;</span>)
 </span></span><span style="display:flex;"><span>    
 </span></span></code></pre></div><h2 id="read-data">Read data</h2>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;SELECT * FROM Pets&#34;</span>)
+</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;SELECT * FROM Pets&#34;</span>)
 </span></span><span style="display:flex;"><span>    display(pd<span style="color:#f92672">.</span>DataFrame(results<span style="color:#f92672">.</span>fetchall(), columns<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;PetID&#39;</span>, <span style="color:#e6db74">&#39;Name&#39;</span>, <span style="color:#e6db74">&#39;Category&#39;</span>]))
 </span></span></code></pre></div>
 
@@ -266,11 +266,11 @@ I like to take a step back, and use a package that is not dependant of the brand
 </div>
 
 <h2 id="delete-an-entry">Delete an entry</h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;DELETE FROM Pets WHERE PetID=3&#34;</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>begin() <span style="color:#66d9ef">as</span> connection:
+</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;DELETE FROM Pets WHERE PetID=3&#34;</span>)
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;SELECT * FROM Pets&#34;</span>)
+</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;SELECT * FROM Pets&#34;</span>)
 </span></span><span style="display:flex;"><span>    display(pd<span style="color:#f92672">.</span>DataFrame(results<span style="color:#f92672">.</span>fetchall(), columns<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;PetID&#39;</span>, <span style="color:#e6db74">&#39;Name&#39;</span>, <span style="color:#e6db74">&#39;Category&#39;</span>]))
 </span></span></code></pre></div>
 
@@ -316,7 +316,7 @@ I like to take a step back, and use a package that is not dependant of the brand
 
 <h2 id="delete-a-table">Delete a table</h2>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
+</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
 </span></span><span style="display:flex;"><span>    display(pd<span style="color:#f92672">.</span>DataFrame(results<span style="color:#f92672">.</span>fetchall()))
 </span></span></code></pre></div>
 
@@ -350,10 +350,10 @@ I like to take a step back, and use a package that is not dependant of the brand
 </table>
 </div>
 
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;DROP TABLES Pets&#34;</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>begin() <span style="color:#66d9ef">as</span> connection:
+</span></span><span style="display:flex;"><span>    connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;DROP TABLE Pets&#34;</span>)
 </span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
+</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
 </span></span><span style="display:flex;"><span>    display(pd<span style="color:#f92672">.</span>DataFrame(results<span style="color:#f92672">.</span>fetchall()))
 </span></span></code></pre></div>
 
@@ -418,7 +418,7 @@ I like to take a step back, and use a package that is not dependant of the brand
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        343 Words
+        341 Words
       </p>
 
       <p>

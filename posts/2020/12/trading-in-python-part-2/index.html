@@ -48,7 +48,7 @@ Now we will continue our exercise writing a program to run several strategias ov
 As we are going to run different scenarios, it is a good idea to use parallelisation in our design.">
 	<meta itemprop="datePublished" content="2020-12-15T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2020-12-15T00:00:00+00:00">
-	<meta itemprop="wordCount" content="3003">
+	<meta itemprop="wordCount" content="3025">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Trading,Investing,Python,Finance">
 
@@ -188,9 +188,9 @@ As we are going to run different scenarios, it is a good idea to use parallelisa
         <p>In the previous post, we wrote the basics of stock trading in Python. We saw how to make a small wallet to record transactions, how to fetch data from investing.com in a python object and we wrote some generic classes to buy and sell when a security crosses a thresold.</p>
 <p>Now we will continue our exercise writing a program to run several strategias over a period of time.</p>
 <p>As we are going to run different scenarios, it is a good idea to use parallelisation in our design.</p>
-<p>Here is the code:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%</span>cat Simulation<span style="color:#f92672">.</span>py
-</span></span></code></pre></div><pre><code>import multiprocessing
+<p>Save the following code as <code>Simulation.py</code> next to the files from Part 1. This example uses pandas 1.x. The Jupyter command below displays the file contents.</p>
+<pre tabindex="0"><code class="language-ipython" data-lang="ipython">%cat Simulation.py
+</code></pre><pre><code>import multiprocessing
 import time
 import json
 from datetime import datetime, timedelta
@@ -1387,7 +1387,7 @@ def simulate(portfolio_excel, years, p_bar=None):
 </span></span><span style="display:flex;"><span>p_bar<span style="color:#f92672">.</span>close()
 </span></span></code></pre></div><p>Now we can see the best strategy and save the results:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>final_dataframe<span style="color:#f92672">.</span>to_csv(<span style="color:#e6db74">&#39;./excel/_simulations.csv&#39;</span>,index<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)
-</span></span><span style="display:flex;"><span>display<span style="color:#f92672">.</span>display(final_dataframe)
+</span></span><span style="display:flex;"><span>display(final_dataframe)
 </span></span></code></pre></div>
 
 <table border="1">
@@ -1878,7 +1878,7 @@ def simulate(portfolio_excel, years, p_bar=None):
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        3003 Words
+        3025 Words
       </p>
 
       <p>

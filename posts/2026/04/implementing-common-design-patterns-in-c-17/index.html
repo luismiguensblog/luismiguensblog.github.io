@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="Introduction Design patterns are proven solutions to recurring design problems in software development. They provide templates for structuring code in ways that improve flexibility, extensibility, and maintainability. In this post, I will explore four classic design patterns – Singleton, Factory Method, Observer, and Visitor – and demonstrate how to implement them using modern C&#43;&#43;17 features. These patterns were originally popularised by the “Gang of Four” (GoF) book in the 1990s, and while some argue that modern C&#43;&#43; features have reduced the need for certain patterns, a solid understanding of them remains highly valuable. Each section below introduces a pattern, provides a C&#43;&#43;17 code snippet, and discusses its use cases, benefits, and potential drawbacks (with a bit of my own perspective as an experienced C&#43;&#43; developer).">
 	<meta itemprop="datePublished" content="2026-04-15T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2026-04-15T00:00:00+00:00">
-	<meta itemprop="wordCount" content="4945">
+	<meta itemprop="wordCount" content="4843">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -155,7 +155,7 @@
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        24 minutes
+        23 minutes
 
         
       </p>
@@ -178,21 +178,24 @@
 <h2 id="singleton-pattern">Singleton Pattern</h2>
 <p>The <strong>Singleton</strong> is a creational design pattern that ensures only one instance of a class exists and provides a global access point to that instance. In practice, a Singleton class has a private constructor and a static method (often named <code>getInstance</code>) that creates or returns the sole instance. This pattern is useful for representing unique resources like configuration managers or hardware interfaces. However, it must be used judiciously – singletons <em>effectively act as global variables</em>, which can introduce hidden dependencies and complicate testing and modularity. In fact, many C++ developers consider Singleton an <em>anti-pattern</em>, and its usage has declined in modern C++ code. I admit that in my early years I found Singletons convenient, but over time I&rsquo;ve grown cautious with them due to these pitfalls.</p>
 <p>A simple thread-safe implementation in C++17 can leverage <em>“Meyers’ Singleton”</em>, which uses a local static variable inside the <code>getInstance()</code> function. Since C++11, the initialization of function-local static variables is guaranteed to occur exactly once in a thread-safe manner. This means we avoid explicit locks and still safely initialize the singleton even in multithreaded scenarios. Here&rsquo;s how we can implement a Singleton in C++17:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;memory&gt;</span><span style="color:#75715e">
-</span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Singleton</span> {
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span><span style="color:#f92672">:</span> <span style="color:#75715e">// Deleted copy constructor and assignment to prevent copies. Singleton(const Singleton&amp;) = delete;
-</span></span></span><span style="display:flex;"><span>    Singleton<span style="color:#f92672">&amp;</span> <span style="color:#66d9ef">operator</span><span style="color:#f92672">=</span>(<span style="color:#66d9ef">const</span> Singleton<span style="color:#f92672">&amp;</span>) <span style="color:#f92672">=</span> <span style="color:#66d9ef">delete</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Global point of access: static method to get the single instance. static Singleton&amp; getInstance() {
-</span></span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">static</span> Singleton instance;
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// Lazily initialized on first call, thread-safe (C++11 guarantee). return instance;
-</span></span></span><span style="display:flex;"><span>    } <span style="color:#75715e">// Example business logic method void doSomething() {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ... (some functionality)
-</span></span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span> Singleton() <span style="color:#f92672">=</span> <span style="color:#66d9ef">default</span>;
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// Private constructor ~Singleton() = default;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">// (Optional) private destructor
-</span></span></span><span style="display:flex;"><span>};
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Singleton</span> {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    Singleton(<span style="color:#66d9ef">const</span> Singleton<span style="color:#f92672">&amp;</span>) <span style="color:#f92672">=</span> <span style="color:#66d9ef">delete</span>;
+</span></span><span style="display:flex;"><span>    Singleton<span style="color:#f92672">&amp;</span> <span style="color:#66d9ef">operator</span><span style="color:#f92672">=</span>(<span style="color:#66d9ef">const</span> Singleton<span style="color:#f92672">&amp;</span>) <span style="color:#f92672">=</span> <span style="color:#66d9ef">delete</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">static</span> Singleton<span style="color:#f92672">&amp;</span> getInstance() {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">static</span> Singleton instance;
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> instance;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">doSomething</span>() {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// Add business logic here.
+</span></span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    Singleton() <span style="color:#f92672">=</span> <span style="color:#66d9ef">default</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">~</span>Singleton() <span style="color:#f92672">=</span> <span style="color:#66d9ef">default</span>;
+</span></span><span style="display:flex;"><span>};
 </span></span></code></pre></div><p>In this code, <code>Singleton::getInstance()</code> returns a reference to a static local <code>instance</code>. The first call initializes it, and subsequent calls return the same object. C++ ensures this initialization happens only once, even if multiple threads call <code>getInstance()</code> concurrently. We delete the copy constructor and assignment operator to prevent creating additional instances (ensuring a single instance). To use the Singleton, one would simply call <code>Singleton::getInstance().doSomething()</code> anywhere in the program.</p>
 <p>It’s worth noting a couple of C++17 specifics here. First, C++17 introduced <em>inline static variables</em>, which allow us to define static class members inside the class definition itself. We could, for example, define an <code>inline static std::unique_ptr&lt;Singleton&gt; instance</code> in the class and use it for the singleton object. This eliminates the need for a separate out-of-class definition of the static member. However, such an approach still requires careful handling for thread safety and the <em>static initialization order fiasco</em> (a situation where the initialization order of static objects across translation units is undefined). Using the function-local static as above bypasses the initialization order problem by constructing the object on first use (after program start) and is inherently thread-safe, which is why I favor it.</p>
 <p><strong>Pros:</strong> The Singleton ensures a single shared resource is easily accessible, and it can simplify access to global services or configurations. The implementation shown is straightforward in modern C++ and incurs minimal overhead for the first access (subsequent accesses are just a reference return, plus a trivial boolean check due to thread-safe static init).</p>
@@ -203,6 +206,7 @@
 <p>There are a few variations of the factory concept in C++. The <em>factory method pattern</em>, in its classic form, usually involves a base “Creator” class with a virtual factory method that derived classes override to instantiate different products. Another approach is the <em>simple factory</em> (or <em>static factory function</em>), where a standalone function or static method creates objects based on input parameters. Here, I&rsquo;ll demonstrate a simple factory function in modern C++17, which is often sufficient for many use cases and avoids some boilerplate.</p>
 <p>Suppose we have an abstract interface <code>Shape</code> with concrete implementations like <code>Circle</code> and <code>Square</code>. We want a factory that can produce the right <code>Shape</code> object based on a parameter (for example, an enum or string). Using modern C++ smart pointers is prudent to manage memory, so our factory will return a <code>std::unique_ptr&lt;Shape&gt;</code> – a smart pointer owning the created object. (A <code>std::unique_ptr</code> automatically deletes the object when it goes out of scope, preventing memory leaks.)</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;memory&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdexcept&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;string&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;iostream&gt;</span><span style="color:#75715e"> </span><span style="color:#75715e">// Product interface
 </span></span></span><span style="display:flex;"><span>
@@ -224,26 +228,24 @@
 </span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;Drawing a Square&#34;</span>;
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>};
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// Factory function to create shapes enum
-</span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">ShapeType</span> {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">ShapeType</span> {
 </span></span><span style="display:flex;"><span>    CircleType, SquareType
 </span></span><span style="display:flex;"><span>};
 </span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>unique_ptr<span style="color:#f92672">&lt;</span>Shape<span style="color:#f92672">&gt;</span> createShape(ShapeType type) {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">switch</span> (type) {
 </span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">case</span> ShapeType<span style="color:#f92672">::</span>CircleType: <span style="color:#66d9ef">return</span> std<span style="color:#f92672">::</span>make_unique<span style="color:#f92672">&lt;</span>Circle<span style="color:#f92672">&gt;</span>();
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// C++14/17 make_unique, returns unique_ptr&lt;Circle&gt; case ShapeType::SquareType: return std::make_unique&lt;Square&gt;();
-</span></span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">default</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">throw</span> std<span style="color:#f92672">::</span>invalid_argument(<span style="color:#e6db74">&#34;Unknown ShapeType&#34;</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">case</span> ShapeType<span style="color:#f92672">::</span>SquareType: <span style="color:#66d9ef">return</span> std<span style="color:#f92672">::</span>make_unique<span style="color:#f92672">&lt;</span>Square<span style="color:#f92672">&gt;</span>();
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">default</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">throw</span> std<span style="color:#f92672">::</span>invalid_argument(<span style="color:#e6db74">&#34;Unknown ShapeType&#34;</span>);
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>}
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">auto</span> shape1 <span style="color:#f92672">=</span> createShape(ShapeType<span style="color:#f92672">::</span>CircleType);
 </span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> shape1<span style="color:#f92672">-&gt;</span>draw() <span style="color:#f92672">&lt;&lt;</span> std<span style="color:#f92672">::</span>endl;
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Outputs: Drawing a Circle auto shape2 = createShape(ShapeType::SquareType);
-</span></span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> shape2<span style="color:#f92672">-&gt;</span>draw() <span style="color:#f92672">&lt;&lt;</span> std<span style="color:#f92672">::</span>endl;
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Outputs: Drawing a Square return 0;
-</span></span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">auto</span> shape2 <span style="color:#f92672">=</span> createShape(ShapeType<span style="color:#f92672">::</span>SquareType);
+</span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> shape2<span style="color:#f92672">-&gt;</span>draw() <span style="color:#f92672">&lt;&lt;</span> std<span style="color:#f92672">::</span>endl;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>In the <code>createShape</code> factory, we use an <code>enum class ShapeType</code> to decide which shape to create. The function uses <code>std::make_unique</code> (introduced in C++14) to construct a <code>Circle</code> or <code>Square</code> and return it as a <code>std::unique_ptr&lt;Shape&gt;</code> (automatically upcasting to the base class pointer type). The caller of <code>createShape</code> doesn’t need to know about the <code>Circle</code> or <code>Square</code> classes’ constructors – they simply request a shape by type. This decouples the object creation from usage. If later we add new shape types (say, <code>Triangle</code>), we can extend the factory without changing the client code that uses <code>Shape</code> objects.</p>
 <p>The benefit of this pattern is clearer when dealing with more complex creation logic or families of related products. For example, consider a GUI toolkit where <code>Shape</code> could be replaced with an abstract <code>Button</code> class, and we have different concrete <code>Button</code> subclasses for different platforms (Windows, macOS, etc.). A factory method could create the appropriate <code>Button</code> subclass depending on the current OS, without the higher-level code needing to have <code>#ifdef</code> or switch logic scattered around. The Factory Method thus promotes the <em>Open/Closed Principle</em> – allowing new types to be added with minimal changes to existing code.</p>
 <p><strong>Modern C++ considerations:</strong> By using smart pointers (<code>std::unique_ptr</code> here), we ensure that dynamically allocated objects are owned and freed automatically, preventing resource leaks. In older C++ code (pre-C++11), one often saw factories returning raw pointers that the caller had to delete, which was error-prone. C++17 doesn’t fundamentally change the factory pattern itself, but it provides convenience (like <code>make_unique</code>) and encourages safer memory management. Another modern twist is using <code>std::function</code> or templates to implement <em>callable factories</em>, but those are beyond the scope of this discussion.</p>
@@ -262,38 +264,51 @@
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">virtual</span> <span style="color:#f92672">~</span>IObserver() <span style="color:#f92672">=</span> <span style="color:#66d9ef">default</span>;
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">virtual</span> <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">update</span>(<span style="color:#66d9ef">int</span> newState) <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
 </span></span><span style="display:flex;"><span>};
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// Subject
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// Subject to which observers can subscribe
 </span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">which</span> observers can subscribe to
-</span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Subject</span> {
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">void</span> attach(IObserver<span style="color:#f92672">*</span> obs) {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> attach(IObserver<span style="color:#f92672">*</span> obs) {
 </span></span><span style="display:flex;"><span>        observers_.push_back(obs);
-</span></span><span style="display:flex;"><span>    } <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">detach</span>(IObserver<span style="color:#f92672">*</span> obs) {
-</span></span><span style="display:flex;"><span>    observers_.erase(std<span style="color:#f92672">::</span>remove(observers_.begin(), observers_.end(), obs), observers_.end());
-</span></span><span style="display:flex;"><span>} <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">setState</span>(<span style="color:#66d9ef">int</span> value) {
-</span></span><span style="display:flex;"><span>state_ <span style="color:#f92672">=</span> value;
-</span></span><span style="display:flex;"><span>notify();
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// notify observers whenever state changes
-</span></span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">void</span> notify() {
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> (IObserver<span style="color:#f92672">*</span> obs : observers_) {
-</span></span><span style="display:flex;"><span>        obs<span style="color:#f92672">-&gt;</span>update(state_);
 </span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span>} <span style="color:#66d9ef">int</span> state_{<span style="color:#ae81ff">0</span>};
-</span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span>IObserver<span style="color:#f92672">*&gt;</span> observers_;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">detach</span>(IObserver<span style="color:#f92672">*</span> obs) {
+</span></span><span style="display:flex;"><span>        observers_.erase(std<span style="color:#f92672">::</span>remove(observers_.begin(), observers_.end(), obs), observers_.end());
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">setState</span>(<span style="color:#66d9ef">int</span> value) {
+</span></span><span style="display:flex;"><span>        state_ <span style="color:#f92672">=</span> value;
+</span></span><span style="display:flex;"><span>        notify();
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> notify() {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> (IObserver<span style="color:#f92672">*</span> obs : observers_) {
+</span></span><span style="display:flex;"><span>            obs<span style="color:#f92672">-&gt;</span>update(state_);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> state_{<span style="color:#ae81ff">0</span>};
+</span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span>IObserver<span style="color:#f92672">*&gt;</span> observers_;
 </span></span><span style="display:flex;"><span>};
 </span></span><span style="display:flex;"><span><span style="color:#75715e">// A concrete observer that prints the state
 </span></span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">PrintingObserver</span> <span style="color:#f92672">:</span> <span style="color:#66d9ef">public</span> IObserver {
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">explicit</span> PrintingObserver(Subject<span style="color:#f92672">&amp;</span> subj) <span style="color:#f92672">:</span> subject_(subj) {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">explicit</span> PrintingObserver(Subject<span style="color:#f92672">&amp;</span> subj) <span style="color:#f92672">:</span> subject_(subj) {
 </span></span><span style="display:flex;"><span>        subject_.attach(<span style="color:#66d9ef">this</span>);
-</span></span><span style="display:flex;"><span>    } <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">update</span>(<span style="color:#66d9ef">int</span> newState) <span style="color:#66d9ef">override</span> {
-</span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;PrintingObserver: Subject state changed to &#34;</span> <span style="color:#f92672">&lt;&lt;</span> newState <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
-</span></span><span style="display:flex;"><span>} <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">unsubscribe</span>() {
-</span></span><span style="display:flex;"><span>subject_.detach(<span style="color:#66d9ef">this</span>);
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span> Subject<span style="color:#f92672">&amp;</span> subject_;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">update</span>(<span style="color:#66d9ef">int</span> newState) <span style="color:#66d9ef">override</span> {
+</span></span><span style="display:flex;"><span>        std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;PrintingObserver: Subject state changed to &#34;</span> <span style="color:#f92672">&lt;&lt;</span> newState <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">unsubscribe</span>() {
+</span></span><span style="display:flex;"><span>        subject_.detach(<span style="color:#66d9ef">this</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    Subject<span style="color:#f92672">&amp;</span> subject_;
 </span></span><span style="display:flex;"><span>};
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
@@ -301,10 +316,10 @@
 </span></span><span style="display:flex;"><span>    PrintingObserver obs1(subject);
 </span></span><span style="display:flex;"><span>    PrintingObserver obs2(subject);
 </span></span><span style="display:flex;"><span>    subject.setState(<span style="color:#ae81ff">42</span>);
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Output (order may vary): // PrintingObserver: Subject state changed to 42 // PrintingObserver: Subject state changed to 42 obs2.unsubscribe();
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Observer 2 unsubscribes subject.setState(7);
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Output: // PrintingObserver: Subject state changed to 7 return 0;
-</span></span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>    obs2.unsubscribe();
+</span></span><span style="display:flex;"><span>    subject.setState(<span style="color:#ae81ff">7</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>In this example, <code>Subject</code> manages a list of <code>IObserver*</code>. The <code>attach</code> method adds an observer, and <code>detach</code> removes an observer (using the erase-remove idiom on the vector). The <code>setState</code> method (representing a change in the subject’s state) assigns the new value and then calls <code>notify()</code>, which in turn calls each observer’s <code>update</code> function with the new state. The <code>PrintingObserver</code> is a simple concrete observer that subscribes to a <code>Subject</code> upon construction (storing a reference to the subject and attaching itself), and prints the new state in its <code>update</code> implementation. It also provides an <code>unsubscribe</code> method, which detaches itself from the subject.</p>
 <p>A few points to note in modern C++ context:</p>
 <ul>
@@ -380,7 +395,8 @@
 </span></span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">AreaVisitor</span> <span style="color:#f92672">:</span> <span style="color:#66d9ef">public</span> ShapeVisitor {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">void</span> visit(<span style="color:#66d9ef">const</span> Circle<span style="color:#f92672">&amp;</span> c) <span style="color:#66d9ef">override</span> {
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">double</span> area <span style="color:#f92672">=</span> M_PI <span style="color:#f92672">*</span> std<span style="color:#f92672">::</span>pow(c.getRadius(), <span style="color:#ae81ff">2</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">constexpr</span> <span style="color:#66d9ef">double</span> pi <span style="color:#f92672">=</span> <span style="color:#ae81ff">3.14159265358979323846</span>;
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">double</span> area <span style="color:#f92672">=</span> pi <span style="color:#f92672">*</span> std<span style="color:#f92672">::</span>pow(c.getRadius(), <span style="color:#ae81ff">2</span>);
 </span></span><span style="display:flex;"><span>        std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;AreaVisitor: Area of circle = &#34;</span> <span style="color:#f92672">&lt;&lt;</span> area <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
 </span></span><span style="display:flex;"><span>    } <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">visit</span>(<span style="color:#66d9ef">const</span> Square<span style="color:#f92672">&amp;</span> s) <span style="color:#66d9ef">override</span> {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">double</span> area <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>pow(s.getSide(), <span style="color:#ae81ff">2</span>);
@@ -402,14 +418,17 @@
 </span></span><span style="display:flex;"><span>    Square square(<span style="color:#ae81ff">3.0</span>);
 </span></span><span style="display:flex;"><span>    AreaVisitor areaCalc;
 </span></span><span style="display:flex;"><span>    TypeVisitor typePrinter;
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Use AreaVisitor circle.accept(areaCalc);
-</span></span></span><span style="display:flex;"><span>    square.accept(areaCalc);
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Use TypeVisitor circle.accept(typePrinter);
-</span></span></span><span style="display:flex;"><span>    square.accept(typePrinter);
+</span></span><span style="display:flex;"><span>    circle.accept(areaCalc);
+</span></span><span style="display:flex;"><span>    square.accept(areaCalc);
+</span></span><span style="display:flex;"><span>    circle.accept(typePrinter);
+</span></span><span style="display:flex;"><span>    square.accept(typePrinter);
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>Output:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>AreaVisitor: Area of circle <span style="color:#f92672">=</span> <span style="color:#ae81ff">78.5398</span> AreaVisitor: Area of square <span style="color:#f92672">=</span> <span style="color:#ae81ff">9</span> TypeVisitor: This is a circle with radius <span style="color:#ae81ff">5</span> TypeVisitor: This is a square with side <span style="color:#ae81ff">3</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>AreaVisitor: Area of circle = 78.5398
+</span></span><span style="display:flex;"><span>AreaVisitor: Area of square = 9
+</span></span><span style="display:flex;"><span>TypeVisitor: This is a circle with radius 5
+</span></span><span style="display:flex;"><span>TypeVisitor: This is a square with side 3
 </span></span></code></pre></div><p>In this code, <code>Shape</code> is the element base class with a pure virtual <code>accept</code> method. <code>Circle</code> and <code>Square</code> implement <code>accept</code> by calling the appropriate <code>visit</code> method on the visitor. The <code>ShapeVisitor</code> interface has two overloads <code>visit(const Circle&amp;)</code> and <code>visit(const Square&amp;)</code>. <code>AreaVisitor</code> and <code>TypeVisitor</code> are two different operations packaged as visitor objects – one computes and prints area, the other prints the type. Notice how <code>circle.accept(areaCalc)</code> ends up calling <code>AreaVisitor::visit(const Circle&amp;)</code> because the <code>Circle</code> class directs it to that overload, whereas <code>square.accept(areaCalc)</code> calls <code>AreaVisitor::visit(const Square&amp;)</code>. We have effectively separated the operations from the shape classes. Adding a new operation is as simple as writing a new visitor class (for instance, a <code>PerimeterVisitor</code> could be added without changing <code>Circle</code> or <code>Square</code> classes at all).</p>
 <p>A key aspect of Visitor is that it relies on all possible element types being known and handled in the Visitor interface. If we introduced a new class, say <code>Triangle</code>, we would need to add <code>virtual void visit(const Triangle&amp;)</code> to <code>ShapeVisitor</code> and implement it in all Concrete Visitors. This is why the pattern is ideal when your class hierarchy is stable. It trades off flexibility in extending classes for flexibility in adding operations.</p>
 <p><strong>Use cases:</strong> As mentioned, Visitors are handy for operations on complex object structures like abstract syntax trees (compilers often use visitors for traversing AST nodes), object serialization, UI component trees (applying an operation to all UI elements), etc. The pattern isn’t very common in everyday application code because it is somewhat complex and overkill unless you truly need that level of flexibility. Personally, I’ve used Visitor in scenarios like writing a compiler where multiple analyses and transformations had to be performed on a tree of nodes – implementing each analysis as a Visitor kept concerns separate.</p>
@@ -488,7 +507,7 @@
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        4945 Words
+        4843 Words
       </p>
 
       <p>

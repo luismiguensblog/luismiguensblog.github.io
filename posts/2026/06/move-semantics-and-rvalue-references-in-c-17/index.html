@@ -46,7 +46,7 @@ In this post, I explain what move semantics and rvalue references are, how they 
 In this post, I explain what move semantics and rvalue references are, how they work in C&#43;&#43;17, and how they optimise resource management and improve performance in real-world code. I also walk through examples of defining move constructors and move assignment operators, using an analytical approach to illustrate their benefits. Throughout, I draw on authoritative sources and practical observations to show why embracing move semantics is essential for intermediate and advanced C&#43;&#43; developers.">
 	<meta itemprop="datePublished" content="2026-06-29T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2026-06-29T00:00:00+00:00">
-	<meta itemprop="wordCount" content="3022">
+	<meta itemprop="wordCount" content="2974">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -207,28 +207,31 @@ In this post, I explain what move semantics and rvalue references are, how they 
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>std<span style="color:#f92672">::</span>string a <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Large string...&#34;</span>;
 </span></span><span style="display:flex;"><span><span style="color:#75715e">// std::string b = a;           // Would invoke copy constructor (a is lvalue)
 </span></span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>string b <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>move(a);   <span style="color:#75715e">// Invokes move constructor, transferring data
-</span></span></span></code></pre></div><p>After this code, <code>b</code> obtains the contents that originally belonged to <code>a</code>, and <code>a</code> is left in an empty but valid state. The expression <code>std::move(a)</code> yields an rvalue reference to <code>a</code>, allowing the move constructor of <code>std::string</code> to be called.</p>
-<p>Without <code>std::move</code>, the assignment <code>b = a</code> would have called the copy constructor, making a full duplicate of the string data. By contrast, <code>b = std::move(a)</code> calls the move constructor, which typically just swaps pointers or lengths and nulls out <code>a</code>&rsquo;s data pointer instead of copying characters. This is far cheaper, especially for large strings or containers.</p>
-<p>It is important to note that after moving, we should not use <code>a</code> in any way that depends on its old contents. It is essentially an empty shell now. But we can assign a new value to <code>a</code> or let it go out of scope safely, because the move constructor guaranteed that <code>a</code>&rsquo;s state is harmless.</p>
+</span></span></span></code></pre></div><p>After this code, <code>b</code> contains the original value of <code>a</code>. The string <code>a</code> has a valid but unspecified state. The expression <code>std::move(a)</code> yields an rvalue reference to <code>a</code>, allowing the move constructor of <code>std::string</code> to be called.</p>
+<p>The initialisation <code>std::string b = a;</code> would call the copy constructor. The move constructor can transfer ownership of a large string&rsquo;s allocation without copying its characters.</p>
+<p>You can assign a new value to <code>a</code> or let it go out of scope.</p>
 <h2 id="implementing-move-constructors-and-move-assignment-operators">Implementing Move Constructors and Move Assignment Operators</h2>
 <p>To take full advantage of move semantics in our own classes, we need to implement a move constructor and a move assignment operator. These are special member functions, analogous to the copy constructor and copy assignment operator, but they accept an rvalue reference to the class type. Their job is to transfer the internal resources from the source object to the target object.</p>
 <p>Consider a minimal dynamic array class managing an integer buffer:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;algorithm&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;cstddef&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;iostream&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;utility&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">MyArray</span> {
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span><span style="color:#f92672">:</span>
 </span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Constructor: allocate resources
-</span></span></span><span style="display:flex;"><span>    MyArray(size_t length)
-</span></span><span style="display:flex;"><span>        <span style="color:#f92672">:</span> length(length), data(<span style="color:#66d9ef">new</span> <span style="color:#66d9ef">int</span>[length]) {
+</span></span></span><span style="display:flex;"><span>    MyArray(std<span style="color:#f92672">::</span>size_t length)
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">:</span> length(length), data(<span style="color:#66d9ef">new</span> <span style="color:#66d9ef">int</span>[length]{}) {
 </span></span><span style="display:flex;"><span>        std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;Constructing MyArray of size &#34;</span> <span style="color:#f92672">&lt;&lt;</span> length <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Copy constructor: deep copy resources
 </span></span></span><span style="display:flex;"><span>    MyArray(<span style="color:#66d9ef">const</span> MyArray<span style="color:#f92672">&amp;</span> other)
 </span></span><span style="display:flex;"><span>        <span style="color:#f92672">:</span> length(other.length), data(<span style="color:#66d9ef">new</span> <span style="color:#66d9ef">int</span>[other.length]) {
-</span></span><span style="display:flex;"><span>        std<span style="color:#f92672">::</span>copy(other.data, other.data <span style="color:#f92672">+</span> length, data);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (length <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>            std<span style="color:#f92672">::</span>copy_n(other.data, length, data);
+</span></span><span style="display:flex;"><span>        }
 </span></span><span style="display:flex;"><span>        std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;Copying MyArray of size &#34;</span> <span style="color:#f92672">&lt;&lt;</span> length <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>
@@ -243,10 +246,13 @@ In this post, I explain what move semantics and rvalue references are, how they 
 </span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Copy assignment: deep copy resources
 </span></span></span><span style="display:flex;"><span>    MyArray<span style="color:#f92672">&amp;</span> <span style="color:#66d9ef">operator</span><span style="color:#f92672">=</span>(<span style="color:#66d9ef">const</span> MyArray<span style="color:#f92672">&amp;</span> other) {
 </span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (<span style="color:#66d9ef">this</span> <span style="color:#f92672">!=</span> <span style="color:#f92672">&amp;</span>other) {
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">delete</span>[] data;  <span style="color:#75715e">// free existing data
-</span></span></span><span style="display:flex;"><span>            length <span style="color:#f92672">=</span> other.length;
-</span></span><span style="display:flex;"><span>            data <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> <span style="color:#66d9ef">int</span>[length];
-</span></span><span style="display:flex;"><span>            std<span style="color:#f92672">::</span>copy(other.data, other.data <span style="color:#f92672">+</span> length, data);
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">int</span><span style="color:#f92672">*</span> newData <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> <span style="color:#66d9ef">int</span>[other.length];
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> (other.length <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>                std<span style="color:#f92672">::</span>copy_n(other.data, other.length, newData);
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">delete</span>[] data;
+</span></span><span style="display:flex;"><span>            length <span style="color:#f92672">=</span> other.length;
+</span></span><span style="display:flex;"><span>            data <span style="color:#f92672">=</span> newData;
 </span></span><span style="display:flex;"><span>        }
 </span></span><span style="display:flex;"><span>        std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;Copy-assigning MyArray of size &#34;</span> <span style="color:#f92672">&lt;&lt;</span> length <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
 </span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#f92672">*</span><span style="color:#66d9ef">this</span>;
@@ -272,19 +278,19 @@ In this post, I explain what move semantics and rvalue references are, how they 
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span>
-</span></span><span style="display:flex;"><span>    size_t length;
+</span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>size_t length;
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span><span style="color:#f92672">*</span> data;
 </span></span><span style="display:flex;"><span>};
 </span></span></code></pre></div><p>In this code, <code>MyArray</code> manages a raw heap-allocated array through <code>data</code>. We provide:</p>
 <ul>
 <li>A copy constructor that performs a deep copy of the array.</li>
 <li>A move constructor that takes <code>MyArray&amp;&amp;</code> and steals the pointer and length from <code>other</code>, then nullifies <code>other.data</code> to avoid double deletion.</li>
-<li>A copy assignment operator that also does a deep copy after freeing existing data in the target.</li>
+<li>A copy assignment operator that copies the new data before it releases the old data.</li>
 <li>A move assignment operator that frees current data and then appropriates <code>other</code>&rsquo;s data pointer, again setting <code>other.data = nullptr</code> to relinquish ownership.</li>
 <li>A destructor that frees the allocated memory, if any.</li>
 </ul>
 <p>We mark the move constructor and move assignment operator as <code>noexcept</code>. This is a best practice because standard containers such as <code>std::vector</code> rely on that guarantee to safely move elements during reallocation. If a move constructor might throw, some container operations will fall back to copying instead to preserve strong exception safety. Typically, move operations should be written in a way that they cannot fail, since they usually just swap pointers and set nulls.</p>
-<p>Now consider how the class behaves in practice:</p>
+<p>To see how the class behaves, put these statements in <code>main</code> after the class definition:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>MyArray <span style="color:#a6e22e">a</span>(<span style="color:#ae81ff">5</span>);
 </span></span><span style="display:flex;"><span>MyArray b <span style="color:#f92672">=</span> a;            <span style="color:#75715e">// Uses copy constructor
 </span></span></span><span style="display:flex;"><span>MyArray c <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>move(a); <span style="color:#75715e">// Uses move constructor
@@ -316,7 +322,7 @@ In this post, I explain what move semantics and rvalue references are, how they 
 <p>In older C++ standards, returning a large object such as a <code>std::vector</code> or <code>std::string</code> by value could be expensive. With move semantics, the returned temporary can be moved into the caller instead of copied, significantly reducing overhead.</p>
 <p>In fact, C++17 goes even further by guaranteeing copy elision in many return scenarios. The object is constructed directly in the caller&rsquo;s space with no copy or move at all. This means writing functions that return large containers by value is now not only convenient, but also efficient. You get essentially zero-cost transfer of large results thanks to moves and copy elision combined.</p>
 <h3 id="transferring-ownership-of-resources">Transferring Ownership of Resources</h3>
-<p>Move semantics shine when an object holds a resource such as memory, a file handle, or a socket and you want to transfer that ownership. A prime example is <code>std::unique_ptr</code>. A <code>unique_ptr</code> cannot be copied, because that would duplicate ownership of the heap object. But it can be moved, transferring the ownership safely:</p>
+<p>Move semantics shine when an object holds a resource such as memory, a file handle, or a socket and you want to transfer that ownership. A prime example is <code>std::unique_ptr</code>. A <code>unique_ptr</code> cannot be copied, because that would duplicate ownership of the heap object. It can transfer ownership through a move. The following example uses <code>&lt;memory&gt;</code> and <code>&lt;utility&gt;</code> and assumes <code>Foo</code> is a default-constructible type:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>std<span style="color:#f92672">::</span>unique_ptr<span style="color:#f92672">&lt;</span>Foo<span style="color:#f92672">&gt;</span> p1 <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>make_unique<span style="color:#f92672">&lt;</span>Foo<span style="color:#f92672">&gt;</span>();
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> p2 <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>move(p1);
 </span></span></code></pre></div><p>After this, <code>p2</code> owns the <code>Foo</code> and <code>p1</code> becomes <code>nullptr</code>. No memory was copied; only ownership was transferred. This pattern is far safer and clearer than manually managing raw pointers.</p>
@@ -383,7 +389,7 @@ In this post, I explain what move semantics and rvalue references are, how they 
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        3022 Words
+        2974 Words
       </p>
 
       <p>

@@ -46,7 +46,7 @@ Type Annotations are a new feature added in PEP 484 that allow for adding type h
 Type Annotations are a new feature added in PEP 484 that allow for adding type hints to variables. They are used to inform someone reading the code what the type of a variable should be. This brings a sense of statically typed control to the dynamically typed Python. This is accomplished by adding “: &lt;type&gt;” after initializing/declaring a variable.">
 	<meta itemprop="datePublished" content="2021-05-29T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2021-05-29T00:00:00+00:00">
-	<meta itemprop="wordCount" content="654">
+	<meta itemprop="wordCount" content="648">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Python">
 
@@ -205,7 +205,7 @@ Type Annotations are a new feature added in PEP 484 that allow for adding type h
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">True</span> <span style="color:#75715e"># Bug: The function is expecting NoneType as return</span>
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>print_me(<span style="color:#e6db74">&#39;Hello&#39;</span>) <span style="color:#75715e"># Bug: print_me is expecting and integer as argument</span>
-</span></span></code></pre></div><p>We should expect the program to raise errors, but if we run the program above, we get the <code>Hello World</code> output.</p>
+</span></span></code></pre></div><p>The program prints <code>Hello World</code> at runtime. A static type checker reports the annotation mismatches.</p>
 <h2 id="explanation">Explanation</h2>
 <p>It is important to note that yhe Python runtime does not enforce function and variable type annotations. The annotations can be used by third party tools such as type checkers, IDEs, linters.</p>
 <p>A good static analysis tool is <a href="https://mypy.readthedocs.io/en/stable/">mypy</a>. The description of the tool according to its authors:</p>
@@ -272,7 +272,7 @@ Found 4 errors in 1 file (checked 1 source file)
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        654 Words
+        648 Words
       </p>
 
       <p>

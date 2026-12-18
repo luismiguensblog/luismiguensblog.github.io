@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="Embracing Lambda Expressions in C&#43;&#43;17: A Step Towards More Functional Programming** Lambda expressions (anonymous functions) have long been a critical element of functional programming languages, and with the introduction of lambdas in C&#43;&#43;11—subsequently refined in C&#43;&#43;14 and C&#43;&#43;17—this paradigmatic approach has firmly rooted itself in the modern C&#43;&#43; ecosystem. In my experience, embracing lambda expressions can profoundly simplify complex code structures, encourage more declarative patterns, and pave the way towards a more functional style of programming. In this blog post, I will critically examine the syntax and semantics of lambda expressions, discuss their capturing mechanisms, and demonstrate how they can be effectively leveraged in conjunction with the Standard Template Library (STL) algorithms to produce cleaner, more concise, and maintainable code. Throughout, I will reference authoritative sources and cite industry best practices, while offering my personal perspective on the benefits and potential pitfalls of this feature.">
 	<meta itemprop="datePublished" content="2024-12-09T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2024-12-09T00:00:00+00:00">
-	<meta itemprop="wordCount" content="1304">
+	<meta itemprop="wordCount" content="1333">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -182,17 +182,20 @@
 <hr>
 <h3 id="syntax-and-structure-of-c17-lambda-expressions">Syntax and Structure of C++17 Lambda Expressions</h3>
 <p>The syntax of a lambda expression in C++17 follows this general pattern:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>[captures](parameters) <span style="color:#66d9ef">noexcept</span>(optional) <span style="color:#f92672">-&gt;</span> return_type {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>[captures](parameters) <span style="color:#66d9ef">noexcept</span> <span style="color:#f92672">-&gt;</span> return_type {
 </span></span><span style="display:flex;"><span>    <span style="color:#75715e">// function body
 </span></span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><ul>
 <li><strong>Captures:</strong> The capture list (an element unique to lambdas) indicates which variables from the enclosing scope are accessible inside the lambda.</li>
 <li><strong>Parameters:</strong> Similar to ordinary functions, parameters define the input interface.</li>
+<li><strong>Exception specification:</strong> Use the optional <code>noexcept</code> specifier to declare that no exception can escape the lambda.</li>
 <li><strong>Return Type:</strong> The return type may be deduced automatically (a common practice) or specified explicitly using the <code>-&gt; return_type</code> syntax.</li>
 <li><strong>Function Body:</strong> The executable statements that implement the logic.</li>
 </ul>
 <p>A minimal lambda might look like this:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> print_hello <span style="color:#f92672">=</span> []() {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;iostream&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> print_hello <span style="color:#f92672">=</span> []() {
 </span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;Hello from a lambda!&#34;</span> <span style="color:#f92672">&lt;&lt;</span> std<span style="color:#f92672">::</span>endl;
 </span></span><span style="display:flex;"><span>};
 </span></span></code></pre></div><p>In this simple example, no variables are captured, no parameters are declared, and the return type is <code>void</code>, deduced automatically. Although trivial, such a lambda already illustrates how lambdas can inline functionality directly where it is needed, reducing the cognitive load and overhead of navigating to separate function definitions.</p>
@@ -213,7 +216,7 @@
 <p><strong>Init Captures (C++14 and later):</strong> You can initialise variables within the capture list. For example, <code>[value = some_function()]</code> captures the result of <code>some_function()</code> by value.</p>
 </li>
 </ol>
-<p>Here is an illustrative example:</p>
+<p>This example uses <code>&lt;algorithm&gt;</code> and <code>&lt;vector&gt;</code>. Put the statements inside a function.</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> factor <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span>;
 </span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span><span style="color:#f92672">&gt;</span> numbers <span style="color:#f92672">=</span> {<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>};
 </span></span><span style="display:flex;"><span>
@@ -251,7 +254,7 @@
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>In this snippet, the lambda <code>[](int x) { return x % 2 == 0; }</code> acts as a predicate to identify which elements should be removed. By embedding the logic directly at the call site, I reduce mental context-switching and enhance code clarity.</p>
-<p>Moreover, I can compose more complex transformations using <code>std::transform</code>:</p>
+<p>To transform the filtered vector, add this code inside the preceding <code>main</code> function.</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span><span style="color:#f92672">&gt;</span> doubled;
 </span></span><span style="display:flex;"><span>doubled.resize(data.size());
 </span></span><span style="display:flex;"><span>
@@ -310,7 +313,7 @@
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        1304 Words
+        1333 Words
       </p>
 
       <p>

@@ -48,7 +48,7 @@ Creating a Virtual File System with FUSE and Python FUSE (Filesystem in Userspac
 In this article, we will create a virtual file system using FUSE and Python. The file system will expose a set of Python code snippets as files, allowing users to read and execute the snippets as if they were regular Python scripts.">
 	<meta itemprop="datePublished" content="2023-05-16T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2023-05-16T00:00:00+00:00">
-	<meta itemprop="wordCount" content="707">
+	<meta itemprop="wordCount" content="694">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Linux,Devops,Python">
 
@@ -187,9 +187,9 @@ In this article, we will create a virtual file system using FUSE and Python. The
 <p>FUSE (Filesystem in Userspace) is a software interface that allows user-level programs to create and manage file systems without requiring root privileges. This makes it possible to create custom file systems that can be mounted and accessed like regular file systems.</p>
 <p>In this article, we will create a virtual file system using FUSE and Python. The file system will expose a set of Python code snippets as files, allowing users to read and execute the snippets as if they were regular Python scripts.</p>
 <h2 id="installing-fuse-and-the-python-bindings">Installing FUSE and the Python bindings</h2>
-<p>Before we can use FUSE in Python, we need to install the FUSE library and the Python bindings. On Ubuntu and other Debian-based systems, you can install the required packages using the following command:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>sudo apt-get install fuse libfuse-dev python3-fuse
-</span></span></code></pre></div><p>On other systems, you may need to use a different package manager or install the packages from source.</p>
+<p>On a Debian or Ubuntu system that uses FUSE 2, install the Python bindings:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>sudo apt-get install python3-fusepy
+</span></span></code></pre></div><p>The Debian and Ubuntu package uses the module name <code>fusepy</code>. The upstream Python package uses <code>fuse</code>. See the <a href="https://packages.debian.org/stable/python/python3-fusepy">Debian package notes</a>.</p>
 <h2 id="writing-the-code">Writing the code</h2>
 <p>Our virtual file system will be based on an XML file that contains a set of named Python code snippets. We will use the <code>xml.etree.ElementTree</code> module to parse the XML file and create a dictionary of snippets. We will then use the <code>fusepy</code> library to create a FUSE file system that exposes the snippets as files.</p>
 <p>Here&rsquo;s the code:</p>
@@ -197,7 +197,9 @@ In this article, we will create a virtual file system using FUSE and Python. The
 </span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> os
 </span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> errno
 </span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> argparse
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> fuse <span style="color:#f92672">import</span> FUSE, FuseOSError, Operations
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> stat
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> textwrap <span style="color:#f92672">import</span> dedent
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> fusepy <span style="color:#f92672">import</span> FUSE, FuseOSError, Operations
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># Define a class that implements the FUSE operations</span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">SnippetFS</span>(Operations):
@@ -208,27 +210,26 @@ In this article, we will create a virtual file system using FUSE and Python. The
 </span></span><span style="display:flex;"><span>        root <span style="color:#f92672">=</span> tree<span style="color:#f92672">.</span>getroot()
 </span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> snippet <span style="color:#f92672">in</span> root<span style="color:#f92672">.</span>findall(<span style="color:#e6db74">&#39;snippet&#39;</span>):
 </span></span><span style="display:flex;"><span>            name <span style="color:#f92672">=</span> snippet<span style="color:#f92672">.</span>find(<span style="color:#e6db74">&#39;name&#39;</span>)<span style="color:#f92672">.</span>text
-</span></span><span style="display:flex;"><span>            code <span style="color:#f92672">=</span> snippet<span style="color:#f92672">.</span>find(<span style="color:#e6db74">&#39;code&#39;</span>)<span style="color:#f92672">.</span>text<span style="color:#f92672">.</span>strip()
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>snippets[name] <span style="color:#f92672">=</span> code
+</span></span><span style="display:flex;"><span>            code <span style="color:#f92672">=</span> dedent(snippet<span style="color:#f92672">.</span>findtext(<span style="color:#e6db74">&#39;code&#39;</span>, <span style="color:#e6db74">&#39;&#39;</span>))<span style="color:#f92672">.</span>strip() <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#39;</span>
+</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>snippets[<span style="color:#e6db74">&#39;/&#39;</span> <span style="color:#f92672">+</span> name] <span style="color:#f92672">=</span> code<span style="color:#f92672">.</span>encode()
 </span></span><span style="display:flex;"><span>    
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">getattr</span>(self, path, fh<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Treat all snippets as regular files with 444 permissions</span>
-</span></span><span style="display:flex;"><span>        st <span style="color:#f92672">=</span> {}
-</span></span><span style="display:flex;"><span>        st[<span style="color:#e6db74">&#39;st_mode&#39;</span>] <span style="color:#f92672">=</span> <span style="color:#ae81ff">0o100444</span>
-</span></span><span style="display:flex;"><span>        st[<span style="color:#e6db74">&#39;st_size&#39;</span>] <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> st
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> path <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;/&#39;</span>:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#39;st_mode&#39;</span>: stat<span style="color:#f92672">.</span>S_IFDIR <span style="color:#f92672">|</span> <span style="color:#ae81ff">0o555</span>, <span style="color:#e6db74">&#39;st_nlink&#39;</span>: <span style="color:#ae81ff">2</span>}
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> path <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>snippets:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">raise</span> FuseOSError(errno<span style="color:#f92672">.</span>ENOENT)
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#39;st_mode&#39;</span>: stat<span style="color:#f92672">.</span>S_IFREG <span style="color:#f92672">|</span> <span style="color:#ae81ff">0o444</span>, <span style="color:#e6db74">&#39;st_nlink&#39;</span>: <span style="color:#ae81ff">1</span>,
+</span></span><span style="display:flex;"><span>                <span style="color:#e6db74">&#39;st_size&#39;</span>: len(self<span style="color:#f92672">.</span>snippets[path])}
 </span></span><span style="display:flex;"><span>    
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">read</span>(self, path, size, offset, fh):
 </span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Get the code for the requested snippet and return the appropriate slice</span>
-</span></span><span style="display:flex;"><span>        name <span style="color:#f92672">=</span> os<span style="color:#f92672">.</span>path<span style="color:#f92672">.</span>basename(path)
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> name <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>snippets:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> path <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>snippets:
 </span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">raise</span> FuseOSError(errno<span style="color:#f92672">.</span>ENOENT)
-</span></span><span style="display:flex;"><span>        code <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>snippets[name]
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> code<span style="color:#f92672">.</span>encode()[offset:offset<span style="color:#f92672">+</span>size]
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> self<span style="color:#f92672">.</span>snippets[path][offset:offset<span style="color:#f92672">+</span>size]
 </span></span><span style="display:flex;"><span>    
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">readdir</span>(self, path, fh):
 </span></span><span style="display:flex;"><span>        <span style="color:#75715e"># List all snippet names in the root directory</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> [<span style="color:#e6db74">&#39;.&#39;</span>, <span style="color:#e6db74">&#39;..&#39;</span>, <span style="color:#f92672">*</span>self<span style="color:#f92672">.</span>snippets<span style="color:#f92672">.</span>keys()]
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> [<span style="color:#e6db74">&#39;.&#39;</span>, <span style="color:#e6db74">&#39;..&#39;</span>, <span style="color:#f92672">*</span>(name[<span style="color:#ae81ff">1</span>:] <span style="color:#66d9ef">for</span> name <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>snippets)]
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># Parse command line arguments</span>
 </span></span><span style="display:flex;"><span>parser <span style="color:#f92672">=</span> argparse<span style="color:#f92672">.</span>ArgumentParser()
@@ -238,8 +239,8 @@ In this article, we will create a virtual file system using FUSE and Python. The
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># Mount the SnippetFS filesystem at the specified mount point</span>
 </span></span><span style="display:flex;"><span>os<span style="color:#f92672">.</span>makedirs(args<span style="color:#f92672">.</span>mount_point, exist_ok<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span><span style="display:flex;"><span>FUSE(SnippetFS(args<span style="color:#f92672">.</span>xml_path), args<span style="color:#f92672">.</span>mount_point, nothreads<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, foreground<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span></code></pre></div><p>This code defines a <code>SnippetFS</code> class that implements the FUSE operations, and a <code>main</code> function that creates a virtual file system using the specified XML file and mount point. The <code>SnippetFS</code> class parses the XML file and creates a dictionary of named code snippets. The <code>getattr</code>, <code>read</code>, and <code>readdir</code> methods of the class implement the required FUSE operations.</p>
+</span></span><span style="display:flex;"><span>FUSE(SnippetFS(args<span style="color:#f92672">.</span>xml_path), args<span style="color:#f92672">.</span>mount_point, nothreads<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, foreground<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, ro<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span></code></pre></div><p>The <code>SnippetFS</code> class implements the FUSE operations. The script mounts the specified XML file as a read-only file system. The <code>SnippetFS</code> class parses the XML file and creates a dictionary of named code snippets. The <code>getattr</code>, <code>read</code>, and <code>readdir</code> methods of the class implement the required FUSE operations.</p>
 <h2 id="running-the-program">Running the program</h2>
 <p>To run the program, save the code to a file called <code>snippetfs.py</code> and create an XML file with the following format:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;python_snippets&gt;</span>
@@ -265,7 +266,7 @@ In this article, we will create a virtual file system using FUSE and Python. The
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">      # Python code for Snippet 3
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">      def greet(name):
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">        print(&#34;Hello, &#34; + name + &#34;!&#34;)
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">      greet(&#34;Alice&#34;)
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">    ]]&gt;</span><span style="color:#f92672">&lt;/code&gt;</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;/snippet&gt;</span>
@@ -312,7 +313,7 @@ In this article, we will create a virtual file system using FUSE and Python. The
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        707 Words
+        694 Words
       </p>
 
       <p>

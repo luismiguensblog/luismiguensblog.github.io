@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="As a software developer with a penchant for C&#43;&#43;, I have often found the Standard Template Library (STL) to be an indispensable component of efficient programming. Introduced to provide a collection of generic classes and functions, the STL has evolved significantly, particularly with the enhancements brought by C&#43;&#43;17. In this blog post, I aim to provide a comprehensive overview of the STL, focusing on its core components: containers, iterators, algorithms, and function objects. Through detailed explanations and practical examples, we will explore how these components can be leveraged to write more robust and maintainable code.">
 	<meta itemprop="datePublished" content="2024-11-18T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2024-11-18T00:00:00+00:00">
-	<meta itemprop="wordCount" content="1065">
+	<meta itemprop="wordCount" content="1116">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -212,6 +212,7 @@
 </ul>
 <h2 id="containers">Containers</h2>
 <p>Containers are fundamental to the STL, providing a means to store and organise data. They are template classes, allowing them to handle any data type specified at compile-time.</p>
+<p>To try a container snippet, include the header with the same name as the container. Include <code>&lt;string&gt;</code> for <code>std::string</code>. Put the statements inside a function.</p>
 <h3 id="sequence-containers">Sequence Containers</h3>
 <p>Sequence containers maintain the ordering of inserted elements.</p>
 <ul>
@@ -267,7 +268,7 @@
 <p>Iterator adapters modify iterators to change their behaviour.</p>
 <ul>
 <li>
-<p><strong><code>reverse_iterator</code></strong>: Iterates over a container in reverse.</p>
+<p><strong><code>reverse_iterator</code></strong>: Iterates over a container in reverse. This example uses <code>&lt;iostream&gt;</code> and <code>&lt;vector&gt;</code>.</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span><span style="color:#f92672">&gt;</span> v <span style="color:#f92672">=</span> {<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>};
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span>(<span style="color:#66d9ef">auto</span> rit <span style="color:#f92672">=</span> v.rbegin(); rit <span style="color:#f92672">!=</span> v.rend(); <span style="color:#f92672">++</span>rit) {
 </span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#f92672">*</span>rit <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34; &#34;</span>; <span style="color:#75715e">// Outputs: 3 2 1
@@ -279,6 +280,7 @@
 </ul>
 <h2 id="algorithms">Algorithms</h2>
 <p>The STL provides a vast array of algorithms that operate on ranges defined by iterators. These algorithms are generic and can be applied to various container types.</p>
+<p>The algorithm snippets use the vector <code>v</code> from the reverse-iterator example and require <code>&lt;algorithm&gt;</code>. Use a sorted vector for <code>std::binary_search</code>.</p>
 <h3 id="non-modifying-algorithms">Non-Modifying Algorithms</h3>
 <p>These algorithms do not alter the elements in the containers.</p>
 <ul>
@@ -409,7 +411,7 @@
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        1065 Words
+        1116 Words
       </p>
 
       <p>

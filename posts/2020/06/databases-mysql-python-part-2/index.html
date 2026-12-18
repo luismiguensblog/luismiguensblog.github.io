@@ -220,7 +220,7 @@ In case you have reset your environment, we can start installing the package
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_pet</span>(name, category):
 </span></span><span style="display:flex;"><span>    statement <span style="color:#f92672">=</span> insert(pets_table)<span style="color:#f92672">.</span>values(Name<span style="color:#f92672">=</span>name, Category<span style="color:#f92672">=</span>category)
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>begin() <span style="color:#66d9ef">as</span> connection:
 </span></span><span style="display:flex;"><span>        connection<span style="color:#f92672">.</span>execute(statement)
 </span></span><span style="display:flex;"><span>    
 </span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>add_pet(<span style="color:#e6db74">&#39;Luna&#39;</span>, <span style="color:#e6db74">&#39;Dog&#39;</span>)
@@ -230,7 +230,7 @@ In case you have reset your environment, we can start installing the package
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> sqlalchemy <span style="color:#f92672">import</span> select
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_pets</span>():
-</span></span><span style="display:flex;"><span>    stmt <span style="color:#f92672">=</span> select([pets_table])
+</span></span><span style="display:flex;"><span>    stmt <span style="color:#f92672">=</span> select(pets_table)
 </span></span><span style="display:flex;"><span>    
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
 </span></span><span style="display:flex;"><span>        results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(stmt)
@@ -243,7 +243,7 @@ In case you have reset your environment, we can start installing the package
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">delete_pet</span>(id):
 </span></span><span style="display:flex;"><span>    stmt <span style="color:#f92672">=</span> delete(pets_table)<span style="color:#f92672">.</span>where(pets_table<span style="color:#f92672">.</span>c<span style="color:#f92672">.</span>PetID <span style="color:#f92672">==</span> id)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>begin() <span style="color:#66d9ef">as</span> connection:
 </span></span><span style="display:flex;"><span>        connection<span style="color:#f92672">.</span>execute(stmt)
 </span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>delete_pet(<span style="color:#ae81ff">1</span>)
 </span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>get_pets()
@@ -251,7 +251,7 @@ In case you have reset your environment, we can start installing the package
 </code></pre>
 <h2 id="delete-a-table">Delete a table</h2>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
+</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
 </span></span><span style="display:flex;"><span>    display(pd<span style="color:#f92672">.</span>DataFrame(results<span style="color:#f92672">.</span>fetchall()))
 </span></span></code></pre></div><!-- raw HTML omitted -->
 <pre><code>.dataframe tbody tr th {
@@ -266,7 +266,7 @@ In case you have reset your environment, we can start installing the package
 <!-- raw HTML omitted -->
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>pets_table<span style="color:#f92672">.</span>drop(database)
 </span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">with</span> database<span style="color:#f92672">.</span>connect() <span style="color:#66d9ef">as</span> connection:
-</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>execute(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
+</span></span><span style="display:flex;"><span>    results <span style="color:#f92672">=</span> connection<span style="color:#f92672">.</span>exec_driver_sql(<span style="color:#e6db74">&#34;SHOW TABLES&#34;</span>)
 </span></span><span style="display:flex;"><span>    display(pd<span style="color:#f92672">.</span>DataFrame(results<span style="color:#f92672">.</span>fetchall()))
 </span></span></code></pre></div><!-- raw HTML omitted -->
 <pre><code>.dataframe tbody tr th {

@@ -46,7 +46,7 @@ Traders jump in and out of stocks within weeks, days, even minutes, with the aim
 Traders jump in and out of stocks within weeks, days, even minutes, with the aim of short-term profits. They often focus on a stock’s technical factors rather than a company’s long-term prospects. What matters to traders is which direction the stock will move next and how the trader can profit from that move.">
 	<meta itemprop="datePublished" content="2020-12-13T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2020-12-13T00:00:00+00:00">
-	<meta itemprop="wordCount" content="1508">
+	<meta itemprop="wordCount" content="1538">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Trading,Investing,Python,Finance">
 
@@ -188,145 +188,145 @@ Traders jump in and out of stocks within weeks, days, even minutes, with the aim
 <p>For this activity, I will be using <a href="https://jupyter.org/">Jupyter Lab</a>, and this article is a Markdown version of my notebook.</p>
 <p>In the first place, we need to install the <code>investpy</code> library (you can find it <a href="https://investpy.readthedocs.io/">here</a>). The library is a API to connect to <a href="https://www.investing.com">investing.com</a> and retrieve information about an ETF or a stock security.</p>
 <p>After that, we can make our own wrapper to facilitate the treatment of data, and convert the data to EUR, as it will be the currency we will use in this example.</p>
-<p>Save the code in the file <code>Security.py</code> in the same location of your Jupyter Notebook</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> datetime <span style="color:#f92672">import</span> datetime, timedelta
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">import</span> pandas <span style="color:#66d9ef">as</span> pd
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># import sys</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># sys.path.append(&#39;/home/luis/projects/TradingMachine/lib/investpy&#39;)</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">import</span> investpy
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> currency_converter <span style="color:#f92672">import</span> CurrencyConverter, RateNotFoundError
-</span></span><span style="display:flex;"><span>    cc <span style="color:#f92672">=</span> CurrencyConverter(<span style="color:#e6db74">&#39;http://www.ecb.int/stats/eurofxref/eurofxref-hist.zip&#39;</span>,
-</span></span><span style="display:flex;"><span>                          fallback_on_missing_rate<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>,
-</span></span><span style="display:flex;"><span>                          fallback_on_missing_rate_method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;linear_interpolation&#39;</span>)
-</span></span><span style="display:flex;"><span>         
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Security</span>:
-</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">@staticmethod</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_investingcom_instrument</span>(search_code, country<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>, exchange<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            results <span style="color:#f92672">=</span> []
-</span></span><span style="display:flex;"><span>            countries <span style="color:#f92672">=</span> <span style="color:#66d9ef">None</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> country <span style="color:#f92672">is</span> <span style="color:#f92672">not</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                countries <span style="color:#f92672">=</span> [country]
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">try</span>:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> investpy<span style="color:#f92672">.</span>search_quotes(text<span style="color:#f92672">=</span>search_code, countries<span style="color:#f92672">=</span>countries):
-</span></span><span style="display:flex;"><span>                    <span style="color:#66d9ef">if</span> exchange <span style="color:#f92672">is</span> <span style="color:#f92672">not</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                        <span style="color:#66d9ef">if</span> exchange<span style="color:#f92672">.</span>lower() <span style="color:#f92672">==</span> i<span style="color:#f92672">.</span>exchange<span style="color:#f92672">.</span>lower():
-</span></span><span style="display:flex;"><span>                            results<span style="color:#f92672">.</span>append(i)
-</span></span><span style="display:flex;"><span>                    <span style="color:#66d9ef">else</span>:
-</span></span><span style="display:flex;"><span>                        results<span style="color:#f92672">.</span>append(i)
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">except</span>:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">pass</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> len(results) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">Exception</span>(<span style="color:#e6db74">&#39;No results found on investing.com for </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> / </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> / </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(search_code, country, exchange))
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> len(results) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1</span>:
-</span></span><span style="display:flex;"><span>                print_results <span style="color:#f92672">=</span> []
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">for</span> result <span style="color:#f92672">in</span> results:
-</span></span><span style="display:flex;"><span>                    print_results<span style="color:#f92672">.</span>append((result<span style="color:#f92672">.</span>country, result<span style="color:#f92672">.</span>exchange))
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">Exception</span>(<span style="color:#e6db74">&#39;Several results found for </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> / </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> / </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> </span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(search_code, country, exchange) <span style="color:#f92672">+</span>
-</span></span><span style="display:flex;"><span>                                <span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(print_results))
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> results[<span style="color:#ae81ff">0</span>]
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_get_data</span>(self):
-</span></span><span style="display:flex;"><span>            date_format<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">%d</span><span style="color:#e6db74">/%m/%Y&#39;</span>
-</span></span><span style="display:flex;"><span>            today <span style="color:#f92672">=</span> datetime<span style="color:#f92672">.</span>today()
-</span></span><span style="display:flex;"><span>            time_ago <span style="color:#f92672">=</span> datetime<span style="color:#f92672">.</span>today() <span style="color:#f92672">-</span> timedelta(days<span style="color:#f92672">=</span><span style="color:#ae81ff">2000</span>)
-</span></span><span style="display:flex;"><span>            today_str <span style="color:#f92672">=</span> today<span style="color:#f92672">.</span>strftime(date_format)
-</span></span><span style="display:flex;"><span>            time_ago_str <span style="color:#f92672">=</span> time_ago<span style="color:#f92672">.</span>strftime(date_format)
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            data <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>investingapi<span style="color:#f92672">.</span>retrieve_historical_data(from_date<span style="color:#f92672">=</span>time_ago_str, to_date<span style="color:#f92672">=</span>today_str)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            exchange <span style="color:#f92672">=</span> list()
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">for</span> element <span style="color:#f92672">in</span> data<span style="color:#f92672">.</span>index:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">try</span>:
-</span></span><span style="display:flex;"><span>                    exchange<span style="color:#f92672">.</span>append(cc<span style="color:#f92672">.</span>convert(<span style="color:#ae81ff">1</span>, self<span style="color:#f92672">.</span>currency, <span style="color:#e6db74">&#39;EUR&#39;</span>, element<span style="color:#f92672">.</span>to_pydatetime()))
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">except</span> RateNotFoundError <span style="color:#66d9ef">as</span> e:
-</span></span><span style="display:flex;"><span>                    print(<span style="color:#e6db74">&#39;INFO: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">. Taking yesterday value&#39;</span><span style="color:#f92672">.</span>format(e))
-</span></span><span style="display:flex;"><span>                    exchange<span style="color:#f92672">.</span>append(cc<span style="color:#f92672">.</span>convert(<span style="color:#ae81ff">1</span>, self<span style="color:#f92672">.</span>currency, <span style="color:#e6db74">&#39;EUR&#39;</span>, element<span style="color:#f92672">.</span>to_pydatetime() <span style="color:#f92672">-</span> timedelta(days<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)))
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            data[<span style="color:#e6db74">&#39;Exchange Rate&#39;</span>] <span style="color:#f92672">=</span> exchange
-</span></span><span style="display:flex;"><span>            data[<span style="color:#e6db74">&#39;EUR Value&#39;</span>] <span style="color:#f92672">=</span> data[<span style="color:#e6db74">&#39;Close&#39;</span>] <span style="color:#f92672">*</span> data[<span style="color:#e6db74">&#39;Exchange Rate&#39;</span>]
-</span></span><span style="display:flex;"><span>           
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> data
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_moving_averages_holder</span>(self):
-</span></span><span style="display:flex;"><span>            data <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(index<span style="color:#f92672">=</span>self<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>index<span style="color:#f92672">.</span>copy())
-</span></span><span style="display:flex;"><span>            data[<span style="color:#e6db74">&#39;Current Value&#39;</span>] <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>quotes[<span style="color:#e6db74">&#39;EUR Value&#39;</span>]<span style="color:#f92672">.</span>copy()
-</span></span><span style="display:flex;"><span>            moving_avg <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">50</span>, <span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">200</span>, <span style="color:#ae81ff">400</span>]
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> data 
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_get_dividends</span>(self):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">try</span>:
-</span></span><span style="display:flex;"><span>                data <span style="color:#f92672">=</span> investpy<span style="color:#f92672">.</span>stocks<span style="color:#f92672">.</span>get_stock_dividends(self<span style="color:#f92672">.</span>ticker, self<span style="color:#f92672">.</span>country)
-</span></span><span style="display:flex;"><span>                data <span style="color:#f92672">=</span> data<span style="color:#f92672">.</span>set_index([<span style="color:#e6db74">&#39;Date&#39;</span>])
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">except</span> <span style="color:#a6e22e">RuntimeError</span>:
-</span></span><span style="display:flex;"><span>                print(<span style="color:#e6db74">&#39;INFO: No dividends for </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> (</span><span style="color:#e6db74">{}</span><span style="color:#e6db74">/</span><span style="color:#e6db74">{}</span><span style="color:#e6db74">)&#39;</span><span style="color:#f92672">.</span>format(self<span style="color:#f92672">.</span>name, self<span style="color:#f92672">.</span>ticker, self<span style="color:#f92672">.</span>country))
-</span></span><span style="display:flex;"><span>                data <span style="color:#f92672">=</span> <span style="color:#66d9ef">None</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">finally</span>:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">return</span> data
-</span></span><span style="display:flex;"><span>     
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self, isin, currency<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;EUR&#39;</span>, country<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>, exchange<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>investingapi <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>get_investingcom_instrument(search_code<span style="color:#f92672">=</span>isin, country<span style="color:#f92672">=</span>country, exchange<span style="color:#f92672">=</span>exchange)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>currency <span style="color:#f92672">=</span> currency 
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>isin <span style="color:#f92672">=</span> isin
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>security_type <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>investingapi<span style="color:#f92672">.</span>pair_type
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>name <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>investingapi<span style="color:#f92672">.</span>name
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>country <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>investingapi<span style="color:#f92672">.</span>country
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>exchange <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>investingapi<span style="color:#f92672">.</span>exchange
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>ticker <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>investingapi<span style="color:#f92672">.</span>symbol
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>quotes <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_data()
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_averages <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_moving_averages_holder()
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>dividends <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_dividends()
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>last_performance <span style="color:#f92672">=</span> {
-</span></span><span style="display:flex;"><span>                <span style="color:#e6db74">&#39;dSMA_200/dt&#39;</span>: round(self<span style="color:#f92672">.</span>moving_average(<span style="color:#e6db74">&#39;SMA&#39;</span>, <span style="color:#ae81ff">200</span>)<span style="color:#f92672">.</span>diff()[<span style="color:#f92672">-</span><span style="color:#ae81ff">5</span>:]<span style="color:#f92672">.</span>mean(), <span style="color:#ae81ff">2</span>),
-</span></span><span style="display:flex;"><span>                <span style="color:#e6db74">&#39;dSMA_20/dt&#39;</span>: round(self<span style="color:#f92672">.</span>moving_average(<span style="color:#e6db74">&#39;SMA&#39;</span>, <span style="color:#ae81ff">20</span>)<span style="color:#f92672">.</span>diff()[<span style="color:#f92672">-</span><span style="color:#ae81ff">5</span>:]<span style="color:#f92672">.</span>mean(), <span style="color:#ae81ff">2</span>)
-</span></span><span style="display:flex;"><span>            }
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">moving_average</span>(self, avg_type, days):
-</span></span><span style="display:flex;"><span>            name <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(avg_type, days)
-</span></span><span style="display:flex;"><span>            data <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_averages
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> <span style="color:#f92672">not</span> name <span style="color:#f92672">in</span> data<span style="color:#f92672">.</span>columns:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> avg_type <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;SMA&#39;</span>:
-</span></span><span style="display:flex;"><span>                    data[name] <span style="color:#f92672">=</span> data[<span style="color:#e6db74">&#39;Current Value&#39;</span>]<span style="color:#f92672">.</span>rolling(window<span style="color:#f92672">=</span>days)<span style="color:#f92672">.</span>mean()
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">elif</span> avg_type <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;EMA&#39;</span>:
-</span></span><span style="display:flex;"><span>                    data[name] <span style="color:#f92672">=</span> data[<span style="color:#e6db74">&#39;Current Value&#39;</span>]<span style="color:#f92672">.</span>ewm(span<span style="color:#f92672">=</span>days, adjust<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)<span style="color:#f92672">.</span>mean()
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">else</span>:
-</span></span><span style="display:flex;"><span>                    <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">Exception</span>(<span style="color:#e6db74">&#39;Moving Average </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> not recognised&#39;</span><span style="color:#f92672">.</span>format(avg_type))
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> data[name]
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_last_quote</span>(self):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> self<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>iloc[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_last_date</span>(self):
-</span></span><span style="display:flex;"><span>            result <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>iloc[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> result<span style="color:#f92672">.</span>name<span style="color:#f92672">.</span>to_pydatetime()<span style="color:#f92672">.</span>strftime(<span style="color:#e6db74">&#39;%Y-%m-</span><span style="color:#e6db74">%d</span><span style="color:#e6db74">&#39;</span>)
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">test</span>():
-</span></span><span style="display:flex;"><span>        stock1 <span style="color:#f92672">=</span> Security(<span style="color:#e6db74">&#39;IBM&#39;</span>, <span style="color:#e6db74">&#39;United States&#39;</span>)
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;Quotes:&#39;</span>)
-</span></span><span style="display:flex;"><span>        print(stock1<span style="color:#f92672">.</span>quotes)
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;----------------&#39;</span>)
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;Averages:&#39;</span>)
-</span></span><span style="display:flex;"><span>        print(stock1<span style="color:#f92672">.</span>moving_average(<span style="color:#e6db74">&#39;SMA&#39;</span>, <span style="color:#ae81ff">10</span>))
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;----------------&#39;</span>)
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;Dividends:&#39;</span>)
-</span></span><span style="display:flex;"><span>        print(stock1<span style="color:#f92672">.</span>dividends)
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;----------------&#39;</span>)
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> __name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;__main__&#39;</span>:
-</span></span><span style="display:flex;"><span>        test()
-</span></span></code></pre></div><p>We can try now the Security Class, creating an object called <code>melia</code> with the data of a popular hotel chain in Spain</p>
+<p>Save the code in the file <code>Security.py</code> next to your Jupyter notebook. These examples use pandas 1.x.</p>
+<pre><code>from datetime import datetime, timedelta
+import pandas as pd
+
+# import sys
+# sys.path.append('/home/luis/projects/TradingMachine/lib/investpy')
+import investpy
+
+from currency_converter import CurrencyConverter, RateNotFoundError
+cc = CurrencyConverter('http://www.ecb.int/stats/eurofxref/eurofxref-hist.zip',
+                      fallback_on_missing_rate=True,
+                      fallback_on_missing_rate_method='linear_interpolation')
+     
+    
+class Security:
+    @staticmethod
+    def get_investingcom_instrument(search_code, country=None, exchange=None):
+        results = []
+        countries = None
+        if country is not None:
+            countries = [country]
+        
+        try:
+            for i in investpy.search_quotes(text=search_code, countries=countries):
+                if exchange is not None:
+                    if exchange.lower() == i.exchange.lower():
+                        results.append(i)
+                else:
+                    results.append(i)
+        except:
+            pass
+        
+        if len(results) == 0:
+            raise Exception('No results found on investing.com for {} / {} / {}'.format(search_code, country, exchange))
+        if len(results) &gt; 1:
+            print_results = []
+            for result in results:
+                print_results.append((result.country, result.exchange))
+            raise Exception('Several results found for {} / {} / {} \n'.format(search_code, country, exchange) +
+                            '{}'.format(print_results))
+
+            
+        return results[0]
+        
+    def _get_data(self):
+        date_format='%d/%m/%Y'
+        today = datetime.today()
+        time_ago = datetime.today() - timedelta(days=2000)
+        today_str = today.strftime(date_format)
+        time_ago_str = time_ago.strftime(date_format)
+        
+        data = self.investingapi.retrieve_historical_data(from_date=time_ago_str, to_date=today_str)
+
+        exchange = list()
+        for element in data.index:
+            try:
+                exchange.append(cc.convert(1, self.currency, 'EUR', element.to_pydatetime()))
+            except RateNotFoundError as e:
+                print('INFO: {}. Taking yesterday value'.format(e))
+                exchange.append(cc.convert(1, self.currency, 'EUR', element.to_pydatetime() - timedelta(days=1)))
+
+        data['Exchange Rate'] = exchange
+        data['EUR Value'] = data['Close'] * data['Exchange Rate']
+       
+        return data
+    
+    def _moving_averages_holder(self):
+        data = pd.DataFrame(index=self.quotes.index.copy())
+        data['Current Value'] = self.quotes['EUR Value'].copy()
+        moving_avg = [1, 10, 50, 100, 200, 400]
+        
+        return data 
+    
+    def _get_dividends(self):
+        try:
+            data = investpy.stocks.get_stock_dividends(self.ticker, self.country)
+            data = data.set_index(['Date'])
+        except RuntimeError:
+            print('INFO: No dividends for {} ({}/{})'.format(self.name, self.ticker, self.country))
+            data = None
+        finally:
+            return data
+ 
+    def __init__(self, isin, currency='EUR', country=None, exchange=None):
+        self.investingapi = self.get_investingcom_instrument(search_code=isin, country=country, exchange=exchange)
+
+        self.currency = currency 
+        self.isin = isin
+        self.security_type = self.investingapi.pair_type
+        self.name = self.investingapi.name
+        self.country = self.investingapi.country
+        self.exchange = self.investingapi.exchange
+        self.ticker = self.investingapi.symbol
+        
+        self.quotes = self._get_data()
+        self._averages = self._moving_averages_holder()
+        self.dividends = self._get_dividends()
+        
+        self.last_performance = {
+            'dSMA_200/dt': round(self.moving_average('SMA', 200).diff()[-5:].mean(), 2),
+            'dSMA_20/dt': round(self.moving_average('SMA', 20).diff()[-5:].mean(), 2)
+        }
+
+    def moving_average(self, avg_type, days):
+        name = '{} {}'.format(avg_type, days)
+        data = self._averages
+        if not name in data.columns:
+            if avg_type == 'SMA':
+                data[name] = data['Current Value'].rolling(window=days).mean()
+            elif avg_type == 'EMA':
+                data[name] = data['Current Value'].ewm(span=days, adjust=False).mean()
+            else:
+                raise Exception('Moving Average {} not recognised'.format(avg_type))
+        return data[name]
+    
+    def get_last_quote(self):
+        return self.quotes.iloc[-1]
+    
+    def get_last_date(self):
+        result = self.quotes.iloc[-1]
+        return result.name.to_pydatetime().strftime('%Y-%m-%d')
+    
+
+def test():
+    stock1 = Security('IBM', country='United States')
+    print('Quotes:')
+    print(stock1.quotes)
+    print('----------------')
+    print('Averages:')
+    print(stock1.moving_average('SMA', 10))
+    print('----------------')
+    print('Dividends:')
+    print(stock1.dividends)
+    print('----------------')
+    
+if __name__ == '__main__':
+    test()
+</code></pre>
+<p>We can try now the Security Class, creating an object called <code>melia</code> with the data of a popular hotel chain in Spain</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> Security <span style="color:#f92672">import</span> Security
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>melia <span style="color:#f92672">=</span> Security(<span style="color:#e6db74">&#39;Melia&#39;</span>, country<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;Spain&#39;</span>, exchange<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;Madrid&#39;</span>)
@@ -345,284 +345,282 @@ Name: 2021-03-22 00:00:00, dtype: float64
 <p>We can see that we can retrieve the <code>ticker</code> of the security and the last quotation avaliable in <code>investing.com</code></p>
 <p>Our objective is to simulate buying and sharing securities, for that, we need a place to store the transactions. We can create therefore a <code>wallet</code> to record the date, concept and amount of the transaction.</p>
 <p>We, therefore, create a new file <code>Wallet.py</code> with the following class:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">import</span> pandas <span style="color:#66d9ef">as</span> pd
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Wallet</span>:
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self):
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_wallet <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(pd<span style="color:#f92672">.</span>DataFrame(columns<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;Date&#39;</span>, <span style="color:#e6db74">&#39;Concept&#39;</span>, <span style="color:#e6db74">&#39;Total&#39;</span>]))
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_counter<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add</span>(self, date, concept, value):
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_wallet<span style="color:#f92672">.</span>loc[self<span style="color:#f92672">.</span>_counter] <span style="color:#f92672">=</span> [date, concept, value]
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_counter <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_counter <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">balance</span>(self):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> self<span style="color:#f92672">.</span>_wallet[<span style="color:#e6db74">&#39;Total&#39;</span>]<span style="color:#f92672">.</span>sum()
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">transactions</span>(self):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> self<span style="color:#f92672">.</span>_wallet<span style="color:#f92672">.</span>copy()
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">test</span>():
-</span></span><span style="display:flex;"><span>        wallet <span style="color:#f92672">=</span> Wallet()
-</span></span><span style="display:flex;"><span>        wallet<span style="color:#f92672">.</span>add(<span style="color:#e6db74">&#39;2020-12-24&#39;</span>, <span style="color:#e6db74">&#39;Gifts given&#39;</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">100</span>)
-</span></span><span style="display:flex;"><span>        wallet<span style="color:#f92672">.</span>add(<span style="color:#e6db74">&#39;2020-12-25&#39;</span>, <span style="color:#e6db74">&#39;Gifts received&#39;</span>, <span style="color:#ae81ff">50</span>)
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;Balance: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(wallet<span style="color:#f92672">.</span>balance()))
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#39;Transactions:&#39;</span>)
-</span></span><span style="display:flex;"><span>        print(wallet<span style="color:#f92672">.</span>transactions())
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> __name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;__main__&#39;</span>:
-</span></span><span style="display:flex;"><span>        test()
-</span></span><span style="display:flex;"><span>    
-</span></span></code></pre></div><p>Last, we need some trading strategies. I have implemented the strategy to buy/sell when the price crosses a moving averages (configurable by number of days) and when the simple moving average of the month crosses the moving average of the week.</p>
-<p>Here is the code:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> Security <span style="color:#f92672">import</span> Security
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> Wallet <span style="color:#f92672">import</span> Wallet
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> Global <span style="color:#f92672">import</span> <span style="color:#f92672">*</span>
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">import</span> json
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Strategy_Common</span>:
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_get_date_or_next_index</span>(self, date):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>index<span style="color:#f92672">.</span>get_loc(date, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;backfill&#39;</span>)
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_get_date_or_previous_index</span>(self, date):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>index<span style="color:#f92672">.</span>get_loc(date, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;pad&#39;</span>)
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_get_start_stop_index</span>(self, start_date, stop_date):
-</span></span><span style="display:flex;"><span>            start <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_date_or_next_index(start_date)
-</span></span><span style="display:flex;"><span>            stop <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_date_or_previous_index(stop_date)
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> start, stop
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self, security, config):
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>security <span style="color:#f92672">=</span> security
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>wallet <span style="color:#f92672">=</span> Wallet()
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>keep_always <span style="color:#f92672">=</span> <span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>config <span style="color:#f92672">=</span> config
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>cash_funds <span style="color:#f92672">=</span> <span style="color:#ae81ff">10000</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">return_results</span>(self, results):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> results <span style="color:#f92672">is</span> <span style="color:#f92672">not</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                result <span style="color:#f92672">=</span> {
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Security Type&#39;</span>: self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>security_type<span style="color:#f92672">.</span>title(), 
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Security Name&#39;</span>: self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>name<span style="color:#f92672">.</span>encode(<span style="color:#e6db74">&#39;ascii&#39;</span>,errors<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;ignore&#39;</span>)<span style="color:#f92672">.</span>decode(<span style="color:#e6db74">&#34;utf-8&#34;</span>),
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;ISIN&#39;</span>: self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>isin,
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Country&#39;</span>: self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>country<span style="color:#f92672">.</span>title(),
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Exchange&#39;</span>: self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>exchange,
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Strategy&#39;</span>: self<span style="color:#f92672">.</span>description,
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Simulated Balance&#39;</span>: round(self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>balance(), <span style="color:#ae81ff">4</span>),
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Yield&#39;</span>: round((self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>balance() <span style="color:#f92672">-</span> self<span style="color:#f92672">.</span>cash_funds)<span style="color:#f92672">/</span>self<span style="color:#f92672">.</span>cash_funds, <span style="color:#ae81ff">2</span>),
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Strategy Class Name&#39;</span>: self<span style="color:#f92672">.</span>__class__<span style="color:#f92672">.</span>__name__, 
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Strategy Config&#39;</span>: json<span style="color:#f92672">.</span>dumps(self<span style="color:#f92672">.</span>config),
-</span></span><span style="display:flex;"><span>                }
-</span></span><span style="display:flex;"><span>                results<span style="color:#f92672">.</span>append(result)
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">calculate_dividends</span>(self, date, amount_shares):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>dividends <span style="color:#f92672">is</span> <span style="color:#f92672">not</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">try</span>:
-</span></span><span style="display:flex;"><span>                    dividend <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>dividends<span style="color:#f92672">.</span>loc[date][<span style="color:#e6db74">&#39;Dividend&#39;</span>]<span style="color:#f92672">.</span>sum()
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">except</span> <span style="color:#a6e22e">KeyError</span>:
-</span></span><span style="display:flex;"><span>                    dividend <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> dividend <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;DIVIDEND </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(amount_shares), dividend <span style="color:#f92672">*</span> amount_shares)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;DIVIDEND TAX </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(amount_shares), <span style="color:#f92672">-</span> dividend <span style="color:#f92672">*</span> amount_shares <span style="color:#f92672">*</span> TAX_RATE)
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Strategy_Hold_And_Sell</span>(Strategy_Common):
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Buy at date_0 and Sell at date_1</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self, security, config<span style="color:#f92672">=</span>()):
-</span></span><span style="display:flex;"><span>            super()<span style="color:#f92672">.</span><span style="color:#a6e22e">__init__</span>(security, config)
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>description <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;Buy, Hold and Sell&#39;</span>
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>keep_always <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">should_buy</span>(self, date<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> date <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>get_last_date()
-</span></span><span style="display:flex;"><span>                print(<span style="color:#e6db74">&#39;INFO No date specified, using: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(date))
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">should_sell</span>(self, date<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> date <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>get_last_date()
-</span></span><span style="display:flex;"><span>                print(<span style="color:#e6db74">&#39;INFO No date specified, using: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(date))
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">simulate</span>(self, start_date, stop_date, commission, results<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            cash_funds <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>cash_funds
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(start_date, <span style="color:#e6db74">&#39;CASH DEPOSIT&#39;</span>, cash_funds)
-</span></span><span style="display:flex;"><span>           
-</span></span><span style="display:flex;"><span>            start_index, stop_index <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_start_stop_index(start_date, stop_date)
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            purchased <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">for</span> index, rows <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>iloc[start_index:stop_index]<span style="color:#f92672">.</span>iterrows():
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> rows<span style="color:#f92672">.</span>name<span style="color:#f92672">.</span>to_pydatetime()<span style="color:#f92672">.</span>strftime(<span style="color:#e6db74">&#39;%Y-%m-</span><span style="color:#e6db74">%d</span><span style="color:#e6db74">&#39;</span>)
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> purchased <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> self<span style="color:#f92672">.</span>should_buy(date):
-</span></span><span style="display:flex;"><span>                    amount_shares <span style="color:#f92672">=</span> int(self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>balance()<span style="color:#f92672">/</span>self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>loc[date][<span style="color:#e6db74">&#39;EUR Value&#39;</span>])
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;BUY </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(amount_shares), 
-</span></span><span style="display:flex;"><span>                                    <span style="color:#f92672">-</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>loc[date][<span style="color:#e6db74">&#39;EUR Value&#39;</span>] <span style="color:#f92672">*</span> amount_shares <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>                    purchased <span style="color:#f92672">=</span> amount_shares
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>calculate_dividends(date, purchased)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;SELL </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(amount_shares), 
-</span></span><span style="display:flex;"><span>                            self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>loc[date][<span style="color:#e6db74">&#39;EUR Value&#39;</span>] <span style="color:#f92672">*</span> amount_shares <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>return_results(results)
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Strategy_Buy_Value0_LT_Value1</span>(Strategy_Common):
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Buy and sell between periods start_date and stop_date. Actual buy/sell order given by cross of rolling averages</span>
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">should_buy</span>(self, date<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> date <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>get_last_date()
-</span></span><span style="display:flex;"><span>                print(<span style="color:#e6db74">&#39;INFO No date specified, using: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(date))
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            value0 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>moving_average(self<span style="color:#f92672">.</span>_type_avg, self<span style="color:#f92672">.</span>_value0)<span style="color:#f92672">.</span>loc[date]
-</span></span><span style="display:flex;"><span>            value1 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>moving_average(self<span style="color:#f92672">.</span>_type_avg, self<span style="color:#f92672">.</span>_value1)<span style="color:#f92672">.</span>loc[date]
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> value0 <span style="color:#f92672">&lt;</span> value1:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">should_sell</span>(self, date<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> date <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>get_last_date()
-</span></span><span style="display:flex;"><span>                print(<span style="color:#e6db74">&#39;INFO No date specified, using: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(date))
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> <span style="color:#f92672">not</span> self<span style="color:#f92672">.</span>should_buy(date)
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self, security, config):
-</span></span><span style="display:flex;"><span>            super()<span style="color:#f92672">.</span><span style="color:#a6e22e">__init__</span>(security, config)
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_type_avg <span style="color:#f92672">=</span> config[<span style="color:#ae81ff">0</span>]
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_value0 <span style="color:#f92672">=</span> int(config[<span style="color:#ae81ff">1</span>])
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_value1 <span style="color:#f92672">=</span> int(config[<span style="color:#ae81ff">2</span>])
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>description <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;Buy on </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> days LT </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> days&#39;</span><span style="color:#f92672">.</span>format(self<span style="color:#f92672">.</span>_type_avg <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#f92672">+</span> str(self<span style="color:#f92672">.</span>_value0),
-</span></span><span style="display:flex;"><span>                                                                  self<span style="color:#f92672">.</span>_type_avg <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#f92672">+</span> str(self<span style="color:#f92672">.</span>_value1))
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">simulate</span>(self, start_date, stop_date, commission, results<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            cash_funds <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>cash_funds
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(start_date, <span style="color:#e6db74">&#39;CASH DEPOSIT&#39;</span>, cash_funds)
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            start_index, stop_index <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_start_stop_index(start_date, stop_date)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            purchased <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">for</span> index, rows <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>iloc[start_index:stop_index]<span style="color:#f92672">.</span>iterrows():
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> rows<span style="color:#f92672">.</span>name<span style="color:#f92672">.</span>to_pydatetime()<span style="color:#f92672">.</span>strftime(<span style="color:#e6db74">&#39;%Y-%m-</span><span style="color:#e6db74">%d</span><span style="color:#e6db74">&#39;</span>)
-</span></span><span style="display:flex;"><span>                value <span style="color:#f92672">=</span> rows[<span style="color:#e6db74">&#39;EUR Value&#39;</span>]
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> purchased <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> self<span style="color:#f92672">.</span>should_buy(date):
-</span></span><span style="display:flex;"><span>                    amount_shares <span style="color:#f92672">=</span> int(self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>balance()<span style="color:#f92672">/</span>value)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;BUY </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(amount_shares), 
-</span></span><span style="display:flex;"><span>                                    <span style="color:#f92672">-</span> value<span style="color:#f92672">*</span>amount_shares<span style="color:#f92672">*</span>(<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>                    
-</span></span><span style="display:flex;"><span>                    purchased <span style="color:#f92672">=</span> amount_shares
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">elif</span> purchased <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> self<span style="color:#f92672">.</span>should_sell(date):
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;SELL </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(purchased), 
-</span></span><span style="display:flex;"><span>                                    value<span style="color:#f92672">*</span>purchased<span style="color:#f92672">*</span>(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>                    purchased <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>calculate_dividends(date, purchased)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> purchased<span style="color:#f92672">&gt;</span><span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;SELL </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(purchased), 
-</span></span><span style="display:flex;"><span>                                value<span style="color:#f92672">*</span>purchased<span style="color:#f92672">*</span>(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>return_results(results)
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Strategy_Buy_dSMA20</span>(Strategy_Common):
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Buy and sell between periods start_date and stop_date. Actual buy/sell order given by cross of rolling averages</span>
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">should_buy</span>(self, date<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> date <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>get_last_date()
-</span></span><span style="display:flex;"><span>                print(<span style="color:#e6db74">&#39;INFO No date specified, using: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(date))
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>            index <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_date_or_previous_index(date)
-</span></span><span style="display:flex;"><span>            dSMA_20 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>moving_average(<span style="color:#e6db74">&#39;SMA&#39;</span>, <span style="color:#ae81ff">20</span>)<span style="color:#f92672">.</span>diff()[index<span style="color:#f92672">-</span><span style="color:#ae81ff">5</span>:index]<span style="color:#f92672">.</span>mean()
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> dSMA_20 <span style="color:#f92672">&gt;</span> self<span style="color:#f92672">.</span>_trigger:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span>        
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">should_sell</span>(self, date<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> date <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>get_last_date()
-</span></span><span style="display:flex;"><span>                print(<span style="color:#e6db74">&#39;INFO No date specified, using: </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(date))
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>            index <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_date_or_previous_index(date)
-</span></span><span style="display:flex;"><span>            dSMA_20 <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>moving_average(<span style="color:#e6db74">&#39;SMA&#39;</span>, <span style="color:#ae81ff">20</span>)<span style="color:#f92672">.</span>diff()[index<span style="color:#f92672">-</span><span style="color:#ae81ff">5</span>:index]<span style="color:#f92672">.</span>mean() 
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> dSMA_20 <span style="color:#f92672">&lt;</span> self<span style="color:#f92672">.</span>_trigger:
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self, security, config<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>):
-</span></span><span style="display:flex;"><span>            super()<span style="color:#f92672">.</span><span style="color:#a6e22e">__init__</span>(security, config)
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_trigger <span style="color:#f92672">=</span> float(config)
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>description <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;Buy on dSMA20 &gt; </span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>format(str(self<span style="color:#f92672">.</span>_trigger))
-</span></span><span style="display:flex;"><span>                                                           
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">simulate</span>(self, start_date, stop_date, commission, results<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>            cash_funds <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>cash_funds
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(start_date, <span style="color:#e6db74">&#39;CASH DEPOSIT&#39;</span>, cash_funds)
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            start_index, stop_index <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>_get_start_stop_index(start_date, stop_date)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            purchased <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">for</span> index, rows <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>security<span style="color:#f92672">.</span>quotes<span style="color:#f92672">.</span>iloc[start_index:stop_index]<span style="color:#f92672">.</span>iterrows():
-</span></span><span style="display:flex;"><span>                date <span style="color:#f92672">=</span> rows<span style="color:#f92672">.</span>name<span style="color:#f92672">.</span>to_pydatetime()<span style="color:#f92672">.</span>strftime(<span style="color:#e6db74">&#39;%Y-%m-</span><span style="color:#e6db74">%d</span><span style="color:#e6db74">&#39;</span>)
-</span></span><span style="display:flex;"><span>                value <span style="color:#f92672">=</span> rows[<span style="color:#e6db74">&#39;EUR Value&#39;</span>]
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> purchased <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> self<span style="color:#f92672">.</span>should_buy(date):
-</span></span><span style="display:flex;"><span>                    amount_shares <span style="color:#f92672">=</span> int(self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>balance()<span style="color:#f92672">/</span>value)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;BUY </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(amount_shares), 
-</span></span><span style="display:flex;"><span>                                    <span style="color:#f92672">-</span> value<span style="color:#f92672">*</span>amount_shares<span style="color:#f92672">*</span>(<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>                    
-</span></span><span style="display:flex;"><span>                    purchased <span style="color:#f92672">=</span> amount_shares
-</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">elif</span> purchased <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> self<span style="color:#f92672">.</span>should_sell(date):
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;SELL </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(purchased), 
-</span></span><span style="display:flex;"><span>                                    value<span style="color:#f92672">*</span>purchased<span style="color:#f92672">*</span>(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>                    self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>                    purchased <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>calculate_dividends(date, purchased)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> purchased<span style="color:#f92672">&gt;</span><span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;SELL </span><span style="color:#e6db74">{}</span><span style="color:#e6db74"> SHARES&#39;</span><span style="color:#f92672">.</span>format(purchased), 
-</span></span><span style="display:flex;"><span>                                value<span style="color:#f92672">*</span>purchased<span style="color:#f92672">*</span>(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> MARKET_FLUCTUATION))
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;COMMISSION&#39;</span>, <span style="color:#f92672">-</span> commission)
-</span></span><span style="display:flex;"><span>                self<span style="color:#f92672">.</span>wallet<span style="color:#f92672">.</span>add(date, <span style="color:#e6db74">&#39;ANALYSIS WAGE&#39;</span>, <span style="color:#f92672">-</span> WAGE)
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>return_results(results)
-</span></span><span style="display:flex;"><span>    
-</span></span></code></pre></div><p>In the next post, I will glue everything together to run a simulation over a period of one year.</p>
+<pre><code>import pandas as pd
+
+class Wallet:
+    def __init__(self):
+        self._wallet = pd.DataFrame(pd.DataFrame(columns=['Date', 'Concept', 'Total']))
+        self._counter=0
+        
+    def add(self, date, concept, value):
+        self._wallet.loc[self._counter] = [date, concept, value]
+        self._counter = self._counter + 1
+        
+    def balance(self):
+        return self._wallet['Total'].sum()
+    
+    def transactions(self):
+        return self._wallet.copy()
+
+def test():
+    wallet = Wallet()
+    wallet.add('2020-12-24', 'Gifts given', -100)
+    wallet.add('2020-12-25', 'Gifts received', 50)
+    print('Balance: {}'.format(wallet.balance()))
+    print('Transactions:')
+    print(wallet.transactions())
+
+if __name__ == '__main__':
+    test()
+</code></pre>
+<p>Last, we need some trading strategies. I have implemented the strategy to buy/sell when the price crosses a moving averages (configurable by number of days) and when the simple moving average of the month crosses the moving average of the week.</p>
+<p>Save the following code as <code>Strategies.py</code>. Create a <code>Global.py</code> module next to it. Define <code>MARKET_FLUCTUATION</code> and <code>TAX_RATE</code> as fractions, and <code>WAGE</code> as a cost in euros. Choose these values for your simulation.</p>
+<pre><code>from Security import Security
+from Wallet import Wallet
+from Global import *
+
+import json
+
+class Strategy_Common:
+    def _get_date_or_next_index(self, date):
+        return self.security.quotes.index.get_loc(date, method='backfill')
+    
+    def _get_date_or_previous_index(self, date):
+        return self.security.quotes.index.get_loc(date, method='pad')
+    
+    def _get_start_stop_index(self, start_date, stop_date):
+        start = self._get_date_or_next_index(start_date)
+        stop = self._get_date_or_previous_index(stop_date)
+        return start, stop
+    
+    def __init__(self, security, config):
+        self.security = security
+        self.wallet = Wallet()
+        self.keep_always = False
+        self.config = config
+        self.cash_funds = 10000
+        
+    def return_results(self, results):
+        if results is not None:
+            result = {
+                'Security Type': self.security.security_type.title(), 
+                'Security Name': self.security.name.encode('ascii',errors='ignore').decode(&quot;utf-8&quot;),
+                'ISIN': self.security.isin,
+                'Country': self.security.country.title(),
+                'Exchange': self.security.exchange,
+                'Strategy': self.description,
+                'Simulated Balance': round(self.wallet.balance(), 4),
+                'Yield': round((self.wallet.balance() - self.cash_funds)/self.cash_funds, 2),
+                'Strategy Class Name': self.__class__.__name__, 
+                'Strategy Config': json.dumps(self.config),
+            }
+            results.append(result)
+            
+    def calculate_dividends(self, date, amount_shares):
+        if self.security.dividends is not None:
+            try:
+                dividend = self.security.dividends.loc[date]['Dividend'].sum()
+            except KeyError:
+                dividend = 0
+            if dividend &gt; 0:
+                self.wallet.add(date, 'DIVIDEND {} SHARES'.format(amount_shares), dividend * amount_shares)
+                self.wallet.add(date, 'DIVIDEND TAX {} SHARES'.format(amount_shares), - dividend * amount_shares * TAX_RATE)
+            
+
+
+            
+class Strategy_Hold_And_Sell(Strategy_Common):
+    # Buy at date_0 and Sell at date_1
+    def __init__(self, security, config=()):
+        super().__init__(security, config)
+        self.description = 'Buy, Hold and Sell'
+        self.keep_always = True
+        
+    def should_buy(self, date=None):
+        if date is None:
+            date = self.security.get_last_date()
+            print('INFO No date specified, using: {}'.format(date))
+            
+        return True
+    
+    def should_sell(self, date=None):
+        if date is None:
+            date = self.security.get_last_date()
+            print('INFO No date specified, using: {}'.format(date))
+            
+        return False
+    
+    def simulate(self, start_date, stop_date, commission, results=None):
+        cash_funds = self.cash_funds
+        self.wallet.add(start_date, 'CASH DEPOSIT', cash_funds)
+       
+        start_index, stop_index = self._get_start_stop_index(start_date, stop_date)
+        
+        purchased = 0
+        
+        for index, rows in self.security.quotes.iloc[start_index:stop_index].iterrows():
+            date = rows.name.to_pydatetime().strftime('%Y-%m-%d')
+            if purchased == 0 and self.should_buy(date):
+                amount_shares = int(self.wallet.balance()/self.security.quotes.loc[date]['EUR Value'])
+                self.wallet.add(date, 'BUY {} SHARES'.format(amount_shares), 
+                                - self.security.quotes.loc[date]['EUR Value'] * amount_shares * (1 + MARKET_FLUCTUATION))
+                self.wallet.add(date, 'COMMISSION', - commission)
+                self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+                purchased = amount_shares
+            
+            self.calculate_dividends(date, purchased)
+
+
+        self.wallet.add(date, 'SELL {} SHARES'.format(amount_shares), 
+                        self.security.quotes.loc[date]['EUR Value'] * amount_shares * (1 - MARKET_FLUCTUATION))
+        self.wallet.add(date, 'COMMISSION', - commission)
+        self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+
+        self.return_results(results)
+        
+        
+class Strategy_Buy_Value0_LT_Value1(Strategy_Common):
+    # Buy and sell between periods start_date and stop_date. Actual buy/sell order given by cross of rolling averages
+    
+    def should_buy(self, date=None):
+        if date is None:
+            date = self.security.get_last_date()
+            print('INFO No date specified, using: {}'.format(date))
+        
+        value0 = self.security.moving_average(self._type_avg, self._value0).loc[date]
+        value1 = self.security.moving_average(self._type_avg, self._value1).loc[date]
+        
+        if value0 &lt; value1:
+            return True
+        
+        return False
+    
+    def should_sell(self, date=None):
+        if date is None:
+            date = self.security.get_last_date()
+            print('INFO No date specified, using: {}'.format(date))
+            
+        return not self.should_buy(date)
+    
+    def __init__(self, security, config):
+        super().__init__(security, config)
+        self._type_avg = config[0]
+        self._value0 = int(config[1])
+        self._value1 = int(config[2])
+        
+        self.description = 'Buy on {} days LT {} days'.format(self._type_avg + ' ' + str(self._value0),
+                                                              self._type_avg + ' ' + str(self._value1))
+        
+    def simulate(self, start_date, stop_date, commission, results=None):
+        cash_funds = self.cash_funds
+        self.wallet.add(start_date, 'CASH DEPOSIT', cash_funds)
+        
+        start_index, stop_index = self._get_start_stop_index(start_date, stop_date)
+
+        purchased = 0
+        
+        for index, rows in self.security.quotes.iloc[start_index:stop_index].iterrows():
+            date = rows.name.to_pydatetime().strftime('%Y-%m-%d')
+            value = rows['EUR Value']
+            
+            if purchased == 0 and self.should_buy(date):
+                amount_shares = int(self.wallet.balance()/value)
+                self.wallet.add(date, 'BUY {} SHARES'.format(amount_shares), 
+                                - value*amount_shares*(1 + MARKET_FLUCTUATION))
+                self.wallet.add(date, 'COMMISSION', - commission)
+                self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+                
+                purchased = amount_shares
+            elif purchased &gt; 0 and self.should_sell(date):
+                self.wallet.add(date, 'SELL {} SHARES'.format(purchased), 
+                                value*purchased*(1 - MARKET_FLUCTUATION))
+                self.wallet.add(date, 'COMMISSION', - commission)
+                self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+                purchased = 0
+            
+            self.calculate_dividends(date, purchased)
+
+        if purchased&gt;0:
+            self.wallet.add(date, 'SELL {} SHARES'.format(purchased), 
+                            value*purchased*(1 - MARKET_FLUCTUATION))
+            self.wallet.add(date, 'COMMISSION', - commission)
+            self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+
+        self.return_results(results)
+        
+        
+class Strategy_Buy_dSMA20(Strategy_Common):
+    # Buy and sell between periods start_date and stop_date. Actual buy/sell order given by cross of rolling averages
+    
+    def should_buy(self, date=None):
+        if date is None:
+            date = self.security.get_last_date()
+            print('INFO No date specified, using: {}'.format(date))
+            
+        index = self._get_date_or_previous_index(date)
+        dSMA_20 = self.security.moving_average('SMA', 20).diff()[index-5:index].mean()
+        
+        if dSMA_20 &gt; self._trigger:
+            return True
+        
+        return False
+    
+    def should_sell(self, date=None):
+        if date is None:
+            date = self.security.get_last_date()
+            print('INFO No date specified, using: {}'.format(date))
+            
+        index = self._get_date_or_previous_index(date)
+        dSMA_20 = self.security.moving_average('SMA', 20).diff()[index-5:index].mean() 
+        
+        if dSMA_20 &lt; self._trigger:
+            return True
+        
+        return False
+
+    def __init__(self, security, config=0):
+        super().__init__(security, config)
+        self._trigger = float(config)
+        self.description = 'Buy on dSMA20 &gt; {}'.format(str(self._trigger))
+                                                       
+    def simulate(self, start_date, stop_date, commission, results=None):
+        cash_funds = self.cash_funds
+        self.wallet.add(start_date, 'CASH DEPOSIT', cash_funds)
+        
+        start_index, stop_index = self._get_start_stop_index(start_date, stop_date)
+
+        purchased = 0
+        
+        for index, rows in self.security.quotes.iloc[start_index:stop_index].iterrows():
+            date = rows.name.to_pydatetime().strftime('%Y-%m-%d')
+            value = rows['EUR Value']
+            
+            if purchased == 0 and self.should_buy(date):
+                amount_shares = int(self.wallet.balance()/value)
+                self.wallet.add(date, 'BUY {} SHARES'.format(amount_shares), 
+                                - value*amount_shares*(1 + MARKET_FLUCTUATION))
+                self.wallet.add(date, 'COMMISSION', - commission)
+                self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+                
+                purchased = amount_shares
+            elif purchased &gt; 0 and self.should_sell(date):
+                self.wallet.add(date, 'SELL {} SHARES'.format(purchased), 
+                                value*purchased*(1 - MARKET_FLUCTUATION))
+                self.wallet.add(date, 'COMMISSION', - commission)
+                self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+                purchased = 0
+            
+            self.calculate_dividends(date, purchased)
+
+        if purchased&gt;0:
+            self.wallet.add(date, 'SELL {} SHARES'.format(purchased), 
+                            value*purchased*(1 - MARKET_FLUCTUATION))
+            self.wallet.add(date, 'COMMISSION', - commission)
+            self.wallet.add(date, 'ANALYSIS WAGE', - WAGE)
+        
+        self.return_results(results)
+</code></pre>
+<p>In the next post, I will glue everything together to run a simulation over a period of one year.</p>
 
       </div>
     </article>
@@ -659,7 +657,7 @@ Name: 2021-03-22 00:00:00, dtype: float64
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        1508 Words
+        1538 Words
       </p>
 
       <p>

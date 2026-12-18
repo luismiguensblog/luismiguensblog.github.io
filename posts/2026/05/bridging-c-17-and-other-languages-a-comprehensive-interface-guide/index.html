@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="Interfacing C&#43;&#43;17 code with other programming languages allows developers to combine the performance and system-level control of C&#43;&#43; with the flexibility, libraries, or platform capabilities of languages like Python, C, and Java. In my experience, achieving this interoperability can be complex, but it is highly rewarding when done correctly. In this blog post, I will critically examine various techniques for language interfacing, discuss their advantages and drawbacks, and provide example code snippets for clarity. The focus will be on C&#43;&#43;17 calling or being called by Python, C, and Java (mostly C&#43;&#43; invoking code in those languages), using a formal yet approachable tone. I’ll draw on authoritative sources and my own observations to guide intermediate to advanced developers through this topic.">
 	<meta itemprop="datePublished" content="2026-05-08T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2026-05-08T00:00:00+00:00">
-	<meta itemprop="wordCount" content="6777">
+	<meta itemprop="wordCount" content="6642">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -193,19 +193,24 @@
 <p>Each language pairing (C++ with C, Python, or Java) requires different interface mechanisms, which I’ll discuss in turn. The overarching challenge is to cross the boundaries between different runtimes, type systems, and memory management models, all while maintaining performance and stability.</p>
 <h2 id="interfacing-c-and-c">Interfacing C++ and C</h2>
 <p>C++ was designed with C compatibility in mind, and in fact <strong>most C code can be directly compiled or linked with C++</strong>. The C++17 standard is nearly a superset of the C language (with some minor incompatibilities), which makes integration relatively straightforward. The primary consideration is <strong>name mangling</strong>: C++ compilers mangle function names (encode parameter types into the symbol name) to support function overloading, whereas C symbols are not mangled. This can lead to linking errors if C++ tries to link against C functions using C++ naming conventions. The solution is to use <code>extern &quot;C&quot;</code> in C++ declarations of C functions, which tells the C++ compiler <em>not</em> to mangle those names. By doing so, the linker can correctly resolve references to C functions or vice versa:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">// C header (legacy_c_api.h) to be used in C++ code #ifdef __cplusplus extern &#34;C&#34; {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">#endif </span><span style="color:#75715e">// A simple C function to add two integers int add_numbers(int a, int b);
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">#ifdef __cplusplus
-</span></span></span><span style="display:flex;"><span>} <span style="color:#960050;background-color:#1e0010">#</span>endif
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">```</span>cpp
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// C++ code calling a C function from the header above
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// legacy_c_api.h
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#ifdef __cplusplus
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#e6db74">&#34;C&#34;</span> {
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">add_numbers</span>(<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#ifdef __cplusplus
+</span></span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">// C++ code calling a C function from the header above
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;iostream&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;legacy_c_api.h&#34;</span><span style="color:#75715e"> </span><span style="color:#75715e">// contains extern &#34;C&#34; declarations
 </span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> main() {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> result <span style="color:#f92672">=</span> add_numbers(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>);
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// call the C function std::cout &lt;&lt; &#34;Result from C function: &#34; &lt;&lt; result &lt;&lt; std::endl;
-</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;Result from C function: &#34;</span> <span style="color:#f92672">&lt;&lt;</span> result <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#39;\n&#39;</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>In this example, the <code>extern &quot;C&quot;</code> block in the header ensures the C++ compiler emits an unmangled symbol for <code>add_numbers</code> (the same symbol name a C compiler would use). As a result, the C++ object code can link against a C library defining <code>add_numbers</code> without conflict. In fact, the C++ standard library headers use this technique internally – for example, C headers like <code>&lt;stdio.h&gt;</code> or <code>&lt;string.h&gt;</code> are included in <code>extern &quot;C&quot;</code> blocks in C++ implementations so that functions like <code>printf</code> are linked properly when used in C++.</p>
 <p><strong>C++ calling C</strong>: With the above in place, calling C functions from C++ is seamless. You simply include the C library’s header (wrapped in <code>extern &quot;C&quot;</code> as needed) and link against the C library at compile/link time. C’s simpler type system (no classes, etc.) means most data types (ints, structs, char buffers) are directly usable in C++. One must still be mindful of differences in memory management and error handling – for example, C doesn’t support exceptions, so error codes must be checked in C-style. If the C code uses <code>malloc</code>/<code>free</code>, it’s usually safe for C++ to use those as well (ensuring that any memory allocated in one language is freed in the same runtime to avoid heap mismatches).</p>
@@ -220,29 +225,44 @@
 <p>The lowest-level approach is to use Python’s C API (Application Programmer’s Interface), which is <strong>extern &ldquo;C&rdquo;</strong> and accessible from C++. This API allows you to create Python modules in C/C++ or to initialize and control a Python interpreter from your program. The Python/C API is very powerful: you can manipulate Python objects, call Python functions, define new built-in types, etc., but it is also quite complex and requires careful management of Python’s memory (reference counts) and error states.</p>
 <p><strong>Extending Python with C++:</strong> In this scenario, one writes a C++ function and exposes it to Python as if it were a Python function or module. A simple example is writing a C++ function that adds two numbers and making it available in Python:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">// Example: a simple Python extension module in C++
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;Python.h&gt;</span><span style="color:#75715e"> </span><span style="color:#75715e">// C++ function to add two numbers static PyObject* py_add(PyObject* self, PyObject* args) {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> a, b;
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (<span style="color:#f92672">!</span>PyArg_ParseTuple(args, <span style="color:#e6db74">&#34;ii&#34;</span>, <span style="color:#f92672">&amp;</span>a, <span style="color:#f92672">&amp;</span>b)) {
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// parse Python arguments as two ints return nullptr;
-</span></span></span><span style="display:flex;"><span>        <span style="color:#75715e">// if parsing fails, return NULL to indicate error
-</span></span></span><span style="display:flex;"><span>    } <span style="color:#66d9ef">int</span> sum <span style="color:#f92672">=</span> a <span style="color:#f92672">+</span> b;
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">PyLong_FromLong</span>(sum);
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// return a Python integer object
-</span></span></span><span style="display:flex;"><span>} <span style="color:#75715e">// Define methods in the module static PyMethodDef ModuleMethods[] = {
-</span></span></span><span style="display:flex;"><span>{<span style="color:#e6db74">&#34;add&#34;</span>, py_add, METH_VARARGS, <span style="color:#e6db74">&#34;Add two integers.&#34;</span>}, {<span style="color:#66d9ef">nullptr</span>, <span style="color:#66d9ef">nullptr</span>, <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">nullptr</span>}
-</span></span><span style="display:flex;"><span>};
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// Module definition structure static
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;Python.h&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">struct</span> <span style="color:#a6e22e">PyModuleDef</span> ModuleDef <span style="color:#f92672">=</span> {
-</span></span><span style="display:flex;"><span>    PyModuleDef_HEAD_INIT, <span style="color:#e6db74">&#34;my_cpp_module&#34;</span>, <span style="color:#75715e">// name of module &#34;Example module that adds two numbers using C++&#34;, // module documentation -1, ModuleMethods
-</span></span></span><span style="display:flex;"><span>};
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// Initialization function called on Python import PyMODINIT_FUNC PyInit_my_cpp_module(void) {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">PyModule_Create</span>(<span style="color:#f92672">&amp;</span>ModuleDef);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">static</span> PyObject<span style="color:#f92672">*</span> <span style="color:#a6e22e">py_add</span>(PyObject<span style="color:#f92672">*</span>, PyObject<span style="color:#f92672">*</span> args) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> a, b;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (<span style="color:#f92672">!</span>PyArg_ParseTuple(args, <span style="color:#e6db74">&#34;ii&#34;</span>, <span style="color:#f92672">&amp;</span>a, <span style="color:#f92672">&amp;</span>b)) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">nullptr</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> PyLong_FromLongLong(<span style="color:#66d9ef">static_cast</span><span style="color:#f92672">&lt;</span><span style="color:#66d9ef">long</span> <span style="color:#66d9ef">long</span><span style="color:#f92672">&gt;</span>(a) <span style="color:#f92672">+</span> b);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">static</span> PyMethodDef ModuleMethods[] <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    {<span style="color:#e6db74">&#34;add&#34;</span>, py_add, METH_VARARGS, <span style="color:#e6db74">&#34;Add two integers.&#34;</span>},
+</span></span><span style="display:flex;"><span>    {<span style="color:#66d9ef">nullptr</span>, <span style="color:#66d9ef">nullptr</span>, <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">nullptr</span>}
+</span></span><span style="display:flex;"><span>};
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">static</span> PyModuleDef ModuleDef <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    PyModuleDef_HEAD_INIT,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;my_cpp_module&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;Example module that adds two numbers using C++&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>,
+</span></span><span style="display:flex;"><span>    ModuleMethods,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">nullptr</span>, <span style="color:#66d9ef">nullptr</span>, <span style="color:#66d9ef">nullptr</span>, <span style="color:#66d9ef">nullptr</span>
+</span></span><span style="display:flex;"><span>};
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>PyMODINIT_FUNC <span style="color:#a6e22e">PyInit_my_cpp_module</span>() {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> PyModule_Create(<span style="color:#f92672">&amp;</span>ModuleDef);
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>This code defines a new Python module named <code>my_cpp_module</code> with a function <code>add(a, b)</code>. After compiling this code into a shared library (e.g., <code>my_cpp_module.so</code> on Linux or <code>my_cpp_module.pyd</code> on Windows), it can be imported in Python like a regular module. The Python runtime will call <code>PyInit_my_cpp_module</code> to initialize the module and make the <code>add</code> function available. This is the essence of writing a Python extension: using C functions (wrapped in the Python API calls) to create Python-callable functionalities.</p>
 <p>Writing such extensions <em>without</em> assistance from third-party tools is doable (the above example is relatively simple), but for larger interfaces it becomes laborious. One must handle <strong>type conversions, reference counting, and error checking</strong> manually at every step. The Python documentation even admits that the bare C API approach is intended more for tool-builders and recommends higher-level tools for general use. I personally find that for anything beyond a few functions, it’s better to use dedicated binding libraries or generators.</p>
 <p><strong>Embedding Python in C++:</strong> If your C++ application needs to execute Python code or otherwise integrate a Python interpreter, the Python/C API allows that as well. You can initialize the interpreter with <code>Py_Initialize()</code>, execute Python code using functions like <code>PyRun_SimpleString()</code> or the richer <code>PyRun_*</code> APIs, and finalize the interpreter with <code>Py_Finalize()</code>. For example:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e">#include &lt;Python.h&gt; int main() { Py_Initialize(); // start the Python interpreter // Run a simple Python command PyRun_SimpleString(&#34;import math\nprint(&#39;sqrt(2) =&#39;, math.sqrt(2))&#34;); Py_Finalize(); // shut down the interpreter return 0; }</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;Python.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
+</span></span><span style="display:flex;"><span>    Py_Initialize();
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> status <span style="color:#f92672">=</span> PyRun_SimpleString(<span style="color:#e6db74">&#34;import math</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">print(&#39;sqrt(2) =&#39;, math.sqrt(2))&#34;</span>);
+</span></span><span style="display:flex;"><span>    Py_Finalize();
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> status <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">?</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">:</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>When this C++ program is run, it will print out the result of a Python computation. In an embedded scenario, C++ can also build Python objects and call into Python functions using the C API (for instance, using <code>PyObject_CallObject</code> to call a Python callable). The embedded Python shares the same process and memory, so data can be exchanged by converting C++ values to Python objects and vice versa using API functions (e.g., <code>PyLong_FromLong</code> for integers, as seen above, or <code>PyUnicode_FromString</code> for strings).</p>
 <p>One must be careful with the <strong>Global Interpreter Lock (GIL)</strong> if using threads – any C++ thread that wants to interact with Python must hold the GIL (acquire it via <code>PyGILState_Ensure()</code> and release when done). Additionally, the <strong>Python runtime must be initialized in a single thread</strong> (usually the main thread) before use. These considerations aside, embedding Python turns out to be a robust way to give a C++ application scripting capabilities. Many game engines and applications embed Python to allow end-user scripting.</p>
 <h3 id="high-level-binding-tools-boostpython-pybind11-swig-etc">High-Level Binding Tools (Boost.Python, pybind11, SWIG, etc.)</h3>
@@ -253,23 +273,20 @@
 </li>
 <li>
 <p><strong>pybind11:</strong> This is a modern header-only library inspired by Boost.Python, but designed for C++11/14/17 and later. By being C++11-only, pybind11 can leverage advanced metaprogramming and variadic templates to simplify the interface and reduce overhead. In my experience, pybind11 is very <strong>“Pythonic” from the C++ side</strong> – you write C++ code that almost looks like you’re writing Python module definitions. For example, using pybind11, the earlier extension module example could be written as:</p>
-</li>
-</ul>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;pybind11/pybind11.h&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">namespace</span> py <span style="color:#f92672">=</span> pybind11;
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">add</span>(<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b;
-</span></span><span style="display:flex;"><span>} PYBIND11_MODULE(my_cpp_module, m) {
-</span></span><span style="display:flex;"><span>m.doc() <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Example module created with pybind11&#34;</span>;
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// optional module docstring m.def(&#34;add&#34;, &amp;add, &#34;A function that adds two numbers&#34;);
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">// expose function
-</span></span></span><span style="display:flex;"><span>}
-</span></span></code></pre></div><pre><code>This code, when compiled as a Python module, automatically converts types and builds the necessary C API under the hood. The `PYBIND11_MODULE` macro creates the entry-point function (similar to `PyInit_my_cpp_module` earlier) for Python. The `m.def` line exports the C++ function `add` to Python with the name `add`. Pybind11 handles converting Python arguments to `int` and the returned int back to a Python integer. **No manual parsing or reference counting is needed** in user code. Pybind11 also supports classes, allowing you to expose C++ classes to Python (including methods, constructors, etc.) with a straightforward API.
-
-Pybind11 has become a de facto standard for C++/Python interfacing in projects that want to avoid the weight of Boost. It’s worth noting that pybind11 is extremely similar in capabilities to Boost.Python (in fact, its documentation acknowledges it was modeled after Boost.Python). The key difference is that _pybind11 requires C++11 or newer and thereby can be more efficient and succinct, whereas Boost.Python supports older C++ standards but with more complexity_. In practice, I only consider Boost.Python nowadays if I’m stuck on an older compiler that lacks C++11 support.
-</code></pre>
-<ul>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>PYBIND11_MODULE(my_cpp_module, m) {
+</span></span><span style="display:flex;"><span>    m.doc() <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Example module created with pybind11&#34;</span>;
+</span></span><span style="display:flex;"><span>    m.def(<span style="color:#e6db74">&#34;add&#34;</span>, <span style="color:#f92672">&amp;</span>add, <span style="color:#e6db74">&#34;A function that adds two numbers&#34;</span>);
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>This code, when compiled as a Python module, automatically converts types and builds the necessary C API under the hood. The <code>PYBIND11_MODULE</code> macro creates the entry-point function (similar to <code>PyInit_my_cpp_module</code> earlier) for Python. The <code>m.def</code> line exports the C++ function <code>add</code> to Python with the name <code>add</code>. Pybind11 handles converting Python arguments to <code>int</code> and the returned int back to a Python integer. <strong>No manual parsing or reference counting is needed</strong> in user code. Pybind11 also supports classes, allowing you to expose C++ classes to Python (including methods, constructors, etc.) with a straightforward API.</p>
+<p>Pybind11 has become a de facto standard for C++/Python interfacing in projects that want to avoid the weight of Boost. It’s worth noting that pybind11 is extremely similar in capabilities to Boost.Python (in fact, its documentation acknowledges it was modeled after Boost.Python). The key difference is that <em>pybind11 requires C++11 or newer and thereby can be more efficient and succinct, whereas Boost.Python supports older C++ standards but with more complexity</em>. In practice, I only consider Boost.Python nowadays if I’m stuck on an older compiler that lacks C++11 support.</p>
+</li>
 <li>
 <p><strong>SWIG (Simplified Wrapper and Interface Generator):</strong> SWIG is a tool rather than a library, and it takes a different approach. You write an interface file describing the functions or classes you want to expose, and SWIG will <em>generate</em> the binding code for you, targeting multiple languages. SWIG has been around since 1995 and supports interfacing C/C++ with <strong>Python, Perl, Tcl, Ruby, Java, JavaScript, C#, and more</strong>. Essentially, SWIG automates the tedious part of writing those C glue functions by producing a wrapper in C or C++ that the target language can call. For Python, SWIG generates a C extension module behind the scenes. A major advantage of SWIG is that you can write one set of interface definitions and get multiple language bindings for your library (e.g., Python and Java) from it. It also supports advanced features like C++ class inheritance mapping to Python classes, etc., and allows customization via interface file directives.</p>
 <p>Using SWIG involves an extra build step (running the SWIG tool to produce code, then compiling that). For example, you might create <code>example.i</code> to describe what to expose, then run <code>swig -python -c++ example.i</code> to generate <code>example_wrap.cxx</code>, which you compile into a module. After building, you can import <code>example</code> in Python and use the functions which internally call into your C++ code. The upside is <strong>automation and multi-language support</strong>; the downside can be <strong>debugging complexity</strong> – when things go wrong in the generated code, it’s another layer to dive into. SWIG has improved its C++ support over the years, but historically there were limitations and sometimes obscure issues, especially with advanced C++ features (templates, overloads, etc.). Still, it remains a powerful option. I would consider SWIG if I needed bindings to many languages or wanted to avoid writing any binding code by hand. Otherwise, for a Python-only focus, pybind11 is often more convenient for C++17 projects.</p>
@@ -287,40 +304,40 @@ Pybind11 has become a de facto standard for C++/Python interfacing in projects t
 <p>Java, unlike Python and C, runs on a managed virtual machine (the JVM), which means interfacing with C++ (a native language) involves a different paradigm. Java provides the Java Native Interface (<strong>JNI</strong>) for this purpose. JNI is a standard mechanism that allows Java code to call native C/C++ functions and vice versa. With JNI, one can, for example, write performance-critical portions of code in C++ or access system-specific resources, and call those from Java as if they were regular Java methods. Alternatively, a C++ program can start a Java Virtual Machine and invoke Java methods through JNI, though this is less common. The typical scenario is Java calling into C++.</p>
 <p>To use JNI, you generally follow these steps (assuming Java calling C++):</p>
 <ol>
-<li><strong>Declare native methods in Java:</strong> In a Java class, declare a method with the <code>native</code> keyword and no body. This serves as a placeholder that tells the JVM a native implementation will be provided. For example:</li>
-</ol>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#66d9ef">public</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">JNIDemo</span> {
+<li>
+<p><strong>Declare native methods in Java:</strong> In a Java class, declare a method with the <code>native</code> keyword and no body. This serves as a placeholder that tells the JVM a native implementation will be provided. For example:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">JNIDemo</span> {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span> <span style="color:#66d9ef">native</span> <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">addNumbers</span>(<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b);
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">static</span> {
 </span></span><span style="display:flex;"><span>        System.<span style="color:#a6e22e">loadLibrary</span>(<span style="color:#e6db74">&#34;nativeLib&#34;</span>);
-</span></span><span style="display:flex;"><span>    } <span style="color:#75715e">// load the shared library // ... (rest of class, possibly a main method)</span>
+</span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>}
-</span></span></code></pre></div><pre><code>Here, `addNumbers` is a method that Java expects to be implemented in C/C++. The `System.loadLibrary(&quot;nativeLib&quot;)` call is crucial – it loads the shared library (DLL/.so) named &quot;nativeLib&quot; at runtime, so that the native method implementation becomes available to the JVM. Without loading the library, calling `addNumbers` would result in an unsatisfied link error.
-</code></pre>
-<ol start="2">
-<li><strong>Compile the Java code and generate a header:</strong> Use <code>javac</code> to compile the Java class. Then use the <code>javac -h . JNIDemo.java</code> command (or the older <code>javah</code> tool) to generate a C header file. This header contains the C function signature that corresponds to the Java native method, following a naming convention. For our example, <code>javac -h</code> will produce a <code>JNIDemo.h</code> with a function declaration like:</li>
-</ol>
+</span></span></code></pre></div><p>Here, <code>addNumbers</code> is a method that Java expects to be implemented in C/C++. The <code>System.loadLibrary(&quot;nativeLib&quot;)</code> call is crucial – it loads the shared library (DLL/.so) named &ldquo;nativeLib&rdquo; at runtime, so that the native method implementation becomes available to the JVM. Without loading the library, calling <code>addNumbers</code> would result in an unsatisfied link error.</p>
+</li>
+<li>
+<p><strong>Compile the Java code and generate a header:</strong> Use <code>javac</code> to compile the Java class. Then use the <code>javac -h . JNIDemo.java</code> command (or the older <code>javah</code> tool) to generate a C header file. This header contains the C function signature that corresponds to the Java native method, following a naming convention. For our example, <code>javac -h</code> will produce a <code>JNIDemo.h</code> with a function declaration like:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">/* Header generated from JNIDemo.java */</span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;jni.h&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">#ifdef __cplusplus extern &#34;C&#34; {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">#endif JNIEXPORT jint JNICALL Java_JNIDemo_addNumbers(JNIEnv *, jobject, jint, jint);
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">#ifdef __cplusplus
-</span></span></span><span style="display:flex;"><span>} <span style="color:#960050;background-color:#1e0010">#</span>endif
-</span></span></code></pre></div><pre><code>The function name is mangled in a predictable way: `Java_&lt;PackageName&gt;_&lt;ClassName&gt;_&lt;MethodName&gt;` (with underscores for package separators). In this case, the class had no package and is `JNIDemo`, so we see `Java_JNIDemo_addNumbers`. The parameters of the function include a `JNIEnv*` and a `jobject` (which is the Java `this` object, since `addNumbers` is an instance method) followed by the method arguments. The return type is `jint` because a Java `int` maps to a C `jint` (usually a 32-bit int). These types (`JNIEnv`, `jint`, etc.) are defined in `&lt;jni.h&gt;`.
-</code></pre>
-<ol start="3">
-<li><strong>Implement the C++ function using the JNI signature:</strong> Now, in a C++ source file, you provide the implementation of that function. For example:</li>
-</ol>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;jni.h&gt;</span><span style="color:#75715e">
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;JNIDemo.h&#34;</span><span style="color:#75715e"> </span><span style="color:#75715e">// header generated by javac -h JNIEXPORT jint JNICALL Java_JNIDemo_addNumbers(JNIEnv *env, jobject obj, jint a, jint b) {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Simply add the two numbers and return the result return a + b;
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#ifdef __cplusplus
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> <span style="color:#e6db74">&#34;C&#34;</span> {
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif
+</span></span></span><span style="display:flex;"><span>JNIEXPORT jint JNICALL <span style="color:#a6e22e">Java_JNIDemo_addNumbers</span>(JNIEnv <span style="color:#f92672">*</span>, jobject, jint, jint);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#ifdef __cplusplus
 </span></span></span><span style="display:flex;"><span>}
-</span></span></code></pre></div><pre><code>This C++ function will be the one called when Java’s `JNIDemo.addNumbers()` is invoked. Notice we don’t typically use C++ features like classes or overloads here – it’s effectively a C-style API (though you can of course call into other C++ code from within this function). The `JNIEnv *env` parameter provides a pointer to the JNI environment, which has function pointers to many JNI functions for manipulating Java objects. In this simple case we don’t use `env` or `obj`, since adding two numbers doesn’t require any interaction with the Java side beyond the passed arguments.
-</code></pre>
-<ol start="4">
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif
+</span></span></span></code></pre></div><p>The function name is mangled in a predictable way: <code>Java_&lt;PackageName&gt;_&lt;ClassName&gt;_&lt;MethodName&gt;</code> (with underscores for package separators). In this case, the class had no package and is <code>JNIDemo</code>, so we see <code>Java_JNIDemo_addNumbers</code>. The parameters of the function include a <code>JNIEnv*</code> and a <code>jobject</code> (which is the Java <code>this</code> object, since <code>addNumbers</code> is an instance method) followed by the method arguments. The return type is <code>jint</code> because a Java <code>int</code> maps to a C <code>jint</code> (usually a 32-bit int). These types (<code>JNIEnv</code>, <code>jint</code>, etc.) are defined in <code>&lt;jni.h&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Implement the C++ function using the JNI signature:</strong> Now, in a C++ source file, you provide the implementation of that function. For example:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;jni.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;JNIDemo.h&#34;</span><span style="color:#75715e"> </span><span style="color:#75715e">// header generated by javac -h
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>JNIEXPORT jint JNICALL <span style="color:#a6e22e">Java_JNIDemo_addNumbers</span>(JNIEnv <span style="color:#f92672">*</span>, jobject, jint a, jint b) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>This C++ function will be the one called when Java’s <code>JNIDemo.addNumbers()</code> is invoked. Notice we don’t typically use C++ features like classes or overloads here – it’s effectively a C-style API (though you can of course call into other C++ code from within this function). The <code>JNIEnv *env</code> parameter provides a pointer to the JNI environment, which has function pointers to many JNI functions for manipulating Java objects. In this simple case we don’t use <code>env</code> or <code>obj</code>, since adding two numbers doesn’t require any interaction with the Java side beyond the passed arguments.</p>
+</li>
 <li>
 <p><strong>Compile the C++ code into a shared library:</strong> This step depends on your platform. On Windows, you’d compile to a DLL (e.g., using a command that includes <code>-LD</code> for MSVC or <code>-shared</code> for MinGW). On Linux, compile to a <code>.so</code> with <code>-shared -fPIC</code>. You must ensure the include path contains the JDK’s include directory (and platform-specific subdir, like <code>.../include/linux</code> or <code>.../include/win32</code>) so that <code>&lt;jni.h&gt;</code> and friends are found. The output should be a library file named <code>libnativeLib.so</code> (on Linux) or <code>nativeLib.dll</code> (on Windows) etc., matching the name you provided in <code>System.loadLibrary</code>. This library will export the <code>Java_JNIDemo_addNumbers</code> symbol.</p>
 </li>
@@ -338,24 +355,26 @@ Pybind11 has become a de facto standard for C++/Python interfacing in projects t
 <h3 id="example-java-and-c-integration-via-jni">Example: Java and C++ Integration via JNI</h3>
 <p>To solidify these ideas, let’s go through a concrete (if simplified) example as a recap. Suppose I have some C++ code to compute a result (say, a complex calculation) and I want to call it from Java.</p>
 <p><strong>Java side (in file <code>CalcDemo.java</code>):</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#66d9ef">public</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">CalcDemo</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span> <span style="color:#66d9ef">static</span> <span style="color:#66d9ef">native</span> <span style="color:#66d9ef">double</span> <span style="color:#a6e22e">computeValue</span>(<span style="color:#66d9ef">int</span> x);
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">CalcDemo</span> {
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Declare native method public static native double computeValue(int x);</span>
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">static</span> {
 </span></span><span style="display:flex;"><span>        System.<span style="color:#a6e22e">loadLibrary</span>(<span style="color:#e6db74">&#34;calc_native&#34;</span>);
 </span></span><span style="display:flex;"><span>        <span style="color:#75715e">// loads libcalc_native.so or calc_native.dll</span>
-</span></span><span style="display:flex;"><span>    } <span style="color:#66d9ef">public</span> <span style="color:#66d9ef">static</span> <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">main</span>(String<span style="color:#f92672">[]</span> args) {
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> input <span style="color:#f92672">=</span> 42;
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">double</span> result <span style="color:#f92672">=</span> computeValue(input);
-</span></span><span style="display:flex;"><span>    System.<span style="color:#a6e22e">out</span>.<span style="color:#a6e22e">println</span>(<span style="color:#e6db74">&#34;Computed result for &#34;</span> <span style="color:#f92672">+</span> input <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34; is &#34;</span> <span style="color:#f92672">+</span> result);
-</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span> <span style="color:#66d9ef">static</span> <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">main</span>(String<span style="color:#f92672">[]</span> args) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">int</span> input <span style="color:#f92672">=</span> 42;
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">double</span> result <span style="color:#f92672">=</span> computeValue(input);
+</span></span><span style="display:flex;"><span>        System.<span style="color:#a6e22e">out</span>.<span style="color:#a6e22e">println</span>(<span style="color:#e6db74">&#34;Computed result for &#34;</span> <span style="color:#f92672">+</span> input <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34; is &#34;</span> <span style="color:#f92672">+</span> result);
+</span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p><strong>C++ side (in file <code>calc_native.cpp</code>):</strong></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;jni.h&gt;</span><span style="color:#75715e">
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;CalcDemo.h&#34;</span><span style="color:#75715e"> </span><span style="color:#75715e">// header generated by javac -h JNIEXPORT jdouble JNICALL Java_CalcDemo_computeValue(JNIEnv* env, jclass cls, jint x) {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// For demonstration, perform a simple computation using C++ double y = 1.5 * x + 3.0;
-</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> y;
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;CalcDemo.h&#34;</span><span style="color:#75715e"> </span><span style="color:#75715e">// header generated by javac -h
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>JNIEXPORT jdouble JNICALL <span style="color:#a6e22e">Java_CalcDemo_computeValue</span>(JNIEnv<span style="color:#f92672">*</span>, jclass, jint x) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">1.5</span> <span style="color:#f92672">*</span> x <span style="color:#f92672">+</span> <span style="color:#ae81ff">3.0</span>;
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>Here, <code>computeValue</code> is a static method (<code>static native</code>) so the C++ signature has <code>jclass</code> instead of <code>jobject</code> for the second parameter (since there’s no instance). We do a trivial computation and return a <code>jdouble</code>. After compiling this to a shared library and running the Java program, it would output the computed value. The flow is: Java calls <code>CalcDemo.computeValue(42)</code>, JVM loads <code>calc_native</code> library if not already loaded, finds <code>Java_CalcDemo_computeValue</code> and calls it, our C++ code runs and returns the result, which Java then prints.</p>
 <p><strong>Error handling:</strong> If something went wrong in the native code (say we couldn’t compute the value), we could signal an error to Java by using <code>env-&gt;ThrowNew(env-&gt;FindClass(&quot;java/lang/Exception&quot;), &quot;error message&quot;)</code> before returning. This would throw a Java exception out of the native method. Conversely, if a Java exception (like an <code>OutOfMemoryError</code>) happened during a JNI call, the native code needs to check <code>env-&gt;ExceptionOccurred()</code> and handle it (perhaps clean up and return). Proper error handling ensures that exceptions don’t crash the whole program or go uncaught.</p>
@@ -444,7 +463,7 @@ Pybind11 has become a de facto standard for C++/Python interfacing in projects t
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        6777 Words
+        6642 Words
       </p>
 
       <p>

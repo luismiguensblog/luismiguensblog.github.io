@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="Introduction: Bridging C&#43;&#43; and Python Python and C&#43;&#43; are both powerful in their domains: Python excels in ease of use and rapid development, while C&#43;&#43; offers high performance and fine-grained control. In many projects, it is desirable to combine the two, leveraging C&#43;&#43; for performance-critical components and Python for high-level orchestration. Pybind11 is a modern solution that makes this integration straightforward by allowing developers to expose C&#43;&#43;17 code to Python with minimal boilerplate. It is a lightweight, header-only library inspired by Boost.Python but without the heavy dependency on Boost. In this post, I will share how to create Python bindings for C&#43;&#43;17 code using Pybind11, focusing on its simplicity and illustrating with examples of binding custom data structures and dummy APIs (without diving into performance details).">
 	<meta itemprop="datePublished" content="2026-06-03T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2026-06-03T00:00:00+00:00">
-	<meta itemprop="wordCount" content="2654">
+	<meta itemprop="wordCount" content="2598">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -205,24 +205,27 @@
 </li>
 <li>
 <p><strong>Compile the code into a Python module:</strong> Use a <strong>compiler command</strong> that includes Python and Pybind11 headers and produces a shared library (<code>.so</code> file). Pybind11 provides a convenient way to get the necessary compiler flags. For instance, the following command compiles <code>mymodule.cpp</code> into a Python 3.10 module on Linux:</p>
-</li>
-</ol>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>c++ -O3 -Wall -shared -std<span style="color:#f92672">=</span>c++17 -fPIC <span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">$(</span>python3.10 -m pybind11 --includes<span style="color:#66d9ef">)</span> <span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span>    mymodule.cpp -o mymodule<span style="color:#66d9ef">$(</span>python3.10-config --extension-suffix<span style="color:#66d9ef">)</span>
-</span></span></code></pre></div><pre><code>Let’s break this down:
-
-- `-std=c++17` enables C++17 standard (Pybind11 works with C++11 and above; here we use C++17 features).
-    
-- `-fPIC` and `-shared` are needed to create a shared library object.
-    
-- `$(python3.10 -m pybind11 --includes)` calls Python to retrieve the include paths for Pybind11 and Python headers, saving you from manually specifying `-I` paths. (If Pybind11 is installed via pip, this ensures the compiler knows where to find `&lt;pybind11/pybind11.h&gt;` and `&lt;Python.h&gt;`.)
-    
-- `mymodule.cpp -o mymodule$(python3.10-config --extension-suffix)` specifies the input file and output file. `python3.10-config --extension-suffix` will produce the appropriate extension for Python modules (e.g. `.cpython-310-x86_64-linux-gnu.so` or similar). This ensures your compiled module has the correct name for Python to import.
-    
-
-This one-liner is essentially the same approach suggested in Pybind11’s documentation for building modules on Linux. After running it, you should get a file like `mymodule.cpython-310-x86_64-linux-gnu.so`.
-</code></pre>
+</span></span></code></pre></div><p>Let’s break this down:</p>
+<ul>
+<li>
+<p><code>-std=c++17</code> enables C++17 standard (Pybind11 works with C++11 and above; here we use C++17 features).</p>
+</li>
+<li>
+<p><code>-fPIC</code> and <code>-shared</code> are needed to create a shared library object.</p>
+</li>
+<li>
+<p><code>$(python3.10 -m pybind11 --includes)</code> calls Python to retrieve the include paths for Pybind11 and Python headers, saving you from manually specifying <code>-I</code> paths. (If Pybind11 is installed via pip, this ensures the compiler knows where to find <code>&lt;pybind11/pybind11.h&gt;</code> and <code>&lt;Python.h&gt;</code>.)</p>
+</li>
+<li>
+<p><code>mymodule.cpp -o mymodule$(python3.10-config --extension-suffix)</code> specifies the input file and output file. <code>python3.10-config --extension-suffix</code> will produce the appropriate extension for Python modules (e.g. <code>.cpython-310-x86_64-linux-gnu.so</code> or similar). This ensures your compiled module has the correct name for Python to import.</p>
+</li>
+</ul>
+<p>This one-liner is essentially the same approach suggested in Pybind11’s documentation for building modules on Linux. After running it, you should get a file like <code>mymodule.cpython-310-x86_64-linux-gnu.so</code>.</p>
+</li>
+</ol>
 <blockquote>
 <p><strong>Note:</strong> On Windows, you would compile to a <code>.pyd</code> file (Python’s DLL equivalent) using MSVC with the appropriate flags (and no <code>-fPIC</code>). The Pybind11 docs cover cross-platform builds, and using a CMake script or Python’s setuptools can simplify multi-platform compilation. For example, Pybind11 provides a CMake function <code>pybind11_add_module</code> that abstracts these details. But using GCC on Linux as above is a quick way to get started.</p>
 </blockquote>
@@ -241,27 +244,41 @@ This one-liner is essentially the same approach suggested in Pybind11’s docume
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;string&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">namespace</span> py <span style="color:#f92672">=</span> pybind11;
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// A free function to add two numbers int add(int a, int b) {
-</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b;
-</span></span><span style="display:flex;"><span>} <span style="color:#75715e">// A custom data structure with a dummy API
-</span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">DataCounter</span> {
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span><span style="color:#f92672">:</span> DataCounter(<span style="color:#66d9ef">int</span> initial) <span style="color:#f92672">:</span> count(initial) {} <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">increment</span>(<span style="color:#66d9ef">int</span> value) {
-</span></span><span style="display:flex;"><span>        count <span style="color:#f92672">+=</span> value;
-</span></span><span style="display:flex;"><span>    } <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">value</span>() <span style="color:#66d9ef">const</span> {
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> count;
-</span></span><span style="display:flex;"><span>} <span style="color:#66d9ef">static</span> std<span style="color:#f92672">::</span>string greet() {
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;Hello from C++&#34;</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">add</span>(<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b;
 </span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">int</span> count;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">DataCounter</span> {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    DataCounter(<span style="color:#66d9ef">int</span> initial) <span style="color:#f92672">:</span> count(initial) {}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">increment</span>(<span style="color:#66d9ef">int</span> value) {
+</span></span><span style="display:flex;"><span>        count <span style="color:#f92672">+=</span> value;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">value</span>() <span style="color:#66d9ef">const</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> count;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">static</span> std<span style="color:#f92672">::</span>string greet() {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;Hello from C++&#34;</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> count;
 </span></span><span style="display:flex;"><span>};
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// Pybind11 module definition PYBIND11_MODULE(mymodule, m) {
-</span></span></span><span style="display:flex;"><span>    m.doc() <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Example Pybind11 module (C++17)&#34;</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Optional module docstring // Bind the free function m.def(&#34;add&#34;, &amp;add, &#34;Add two integers&#34;);
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Bind the DataCounter
-</span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">py</span><span style="color:#f92672">::</span>class_<span style="color:#f92672">&lt;</span>DataCounter<span style="color:#f92672">&gt;</span>(m, <span style="color:#e6db74">&#34;DataCounter&#34;</span>) .def(py<span style="color:#f92672">::</span>init<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span><span style="color:#f92672">&gt;</span>(), py<span style="color:#f92672">::</span>arg(<span style="color:#e6db74">&#34;initial&#34;</span>)) <span style="color:#75715e">// bind constructor taking int .def(&#34;increment&#34;, &amp;DataCounter::increment, py::arg(&#34;value&#34;)) .def(&#34;value&#34;, &amp;DataCounter::value) .def_static(&#34;greet&#34;, &amp;DataCounter::greet);
-</span></span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>PYBIND11_MODULE(mymodule, m) {
+</span></span><span style="display:flex;"><span>    m.doc() <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Example Pybind11 module (C++17)&#34;</span>;
+</span></span><span style="display:flex;"><span>    m.def(<span style="color:#e6db74">&#34;add&#34;</span>, <span style="color:#f92672">&amp;</span>add, <span style="color:#e6db74">&#34;Add two integers&#34;</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    py<span style="color:#f92672">::</span>class_<span style="color:#f92672">&lt;</span>DataCounter<span style="color:#f92672">&gt;</span>(m, <span style="color:#e6db74">&#34;DataCounter&#34;</span>)
+</span></span><span style="display:flex;"><span>        .def(py<span style="color:#f92672">::</span>init<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span><span style="color:#f92672">&gt;</span>(), py<span style="color:#f92672">::</span>arg(<span style="color:#e6db74">&#34;initial&#34;</span>))
+</span></span><span style="display:flex;"><span>        .def(<span style="color:#e6db74">&#34;increment&#34;</span>, <span style="color:#f92672">&amp;</span>DataCounter<span style="color:#f92672">::</span>increment, py<span style="color:#f92672">::</span>arg(<span style="color:#e6db74">&#34;value&#34;</span>))
+</span></span><span style="display:flex;"><span>        .def(<span style="color:#e6db74">&#34;value&#34;</span>, <span style="color:#f92672">&amp;</span>DataCounter<span style="color:#f92672">::</span>value)
+</span></span><span style="display:flex;"><span>        .def_static(<span style="color:#e6db74">&#34;greet&#34;</span>, <span style="color:#f92672">&amp;</span>DataCounter<span style="color:#f92672">::</span>greet);
+</span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>Let’s unpack what’s happening in the <code>PYBIND11_MODULE</code> block:</p>
 <ul>
 <li>
@@ -301,14 +318,14 @@ This one-liner is essentially the same approach suggested in Pybind11’s docume
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> mymodule
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># Use the bound C++ function</span>
-</span></span><span style="display:flex;"><span>result <span style="color:#f92672">=</span>mymodule<span style="color:#f92672">.</span>add(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>)
+</span></span><span style="display:flex;"><span>result <span style="color:#f92672">=</span> mymodule<span style="color:#f92672">.</span>add(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>)
 </span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;3 + 4 = </span><span style="color:#e6db74">{</span>result<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)  <span style="color:#75715e"># Expected output: 3 + 4 = 7</span>
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># Use the bound C++ class</span>
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>counter <span style="color:#f92672">=</span>mymodule<span style="color:#f92672">.</span>DataCounter(initial<span style="color:#f92672">=</span><span style="color:#ae81ff">10</span>) <span style="color:#75715e"># Create a DataCounter object with initial value 10</span>
+</span></span><span style="display:flex;"><span>counter <span style="color:#f92672">=</span> mymodule<span style="color:#f92672">.</span>DataCounter(initial<span style="color:#f92672">=</span><span style="color:#ae81ff">10</span>)
 </span></span><span style="display:flex;"><span>counter<span style="color:#f92672">.</span>increment(<span style="color:#ae81ff">5</span>)
-</span></span><span style="display:flex;"><span>print(counter<span style="color:#f92672">.</span>value())  <span style="color:#75715e"># Expected output: 15 # Call the static method</span>
+</span></span><span style="display:flex;"><span>print(counter<span style="color:#f92672">.</span>value())  <span style="color:#75715e"># Expected output: 15</span>
 </span></span><span style="display:flex;"><span>print(mymodule<span style="color:#f92672">.</span>DataCounter<span style="color:#f92672">.</span>greet())  <span style="color:#75715e"># Expected output: Hello from C++</span>
 </span></span></code></pre></div><p>When you run a Python script like the above (in the same folder as the <code>.so</code> module, or after installing the module), you should see the expected outputs. The <code>mymodule.add</code> function behaves like a normal Python function that adds numbers, and <code>DataCounter</code> behaves like a normal Python class (you can even use Python’s <code>help(mymodule.DataCounter)</code> to see its docstring and methods). However, all the heavy lifting is being done in C++ under the hood. This means you could, for example, implement complex algorithms inside <code>increment</code> or other methods in C++ for efficiency, and still call them from Python naturally.</p>
 <p>One of the great things I find with Pybind11 is that the <strong>integration feels seamless</strong>. In Python, the objects are full-fledged Python objects (you can print them, inspect them, etc.), but they are actually backed by C++ implementations. The simplicity of the binding code does not mean it’s a toy – you can expose very sophisticated C++ library code in the same manner, with classes, exceptions, overloads, and more, and Pybind11 will handle most of the translation work for you.</p>
@@ -373,7 +390,7 @@ This one-liner is essentially the same approach suggested in Pybind11’s docume
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        2654 Words
+        2598 Words
       </p>
 
       <p>
