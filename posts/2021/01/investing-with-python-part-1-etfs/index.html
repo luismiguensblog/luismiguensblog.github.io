@@ -48,7 +48,7 @@ The BL model starts from a neutral position using modern portfolio theory (MPT),
 I will use the PyPortfolioOpt is a library that implements portfolio optimization methods, including classical efficient frontier techniques and Black-Litterman allocation.">
 	<meta itemprop="datePublished" content="2021-01-16T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2021-01-16T00:00:00+00:00">
-	<meta itemprop="wordCount" content="1059">
+	<meta itemprop="wordCount" content="1033">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Trading,Investing,Python,Finance">
 
@@ -190,7 +190,7 @@ I will use the PyPortfolioOpt is a library that implements portfolio optimizatio
 <p>The BL model starts from a neutral position using modern portfolio theory (MPT), and then takes additional input from investors&rsquo; views to determine how the ultimate asset allocation should deviate from the initial portfolio weights.</p>
 <p>I will use the <a href="https://pyportfolioopt.readthedocs.io/en/latest/">PyPortfolioOpt</a> is a library that implements portfolio optimization methods, including classical efficient frontier techniques and Black-Litterman allocation.</p>
 <p>We will also need <a href="https://pypi.org/project/yfinance/">yfinance</a> to retrieve the quotes of my securities</p>
-<p>Run the code cells in order. Use the current <code>yfinance</code> download options shown below to request a single-level table with the adjusted closing prices. See the <a href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">download API</a>.</p>
+<p>After installing the library, we execute</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> pandas <span style="color:#66d9ef">as</span> pd
 </span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> yfinance <span style="color:#66d9ef">as</span> yf
 </span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> openpyxl
@@ -343,11 +343,10 @@ I will use the PyPortfolioOpt is a library that implements portfolio optimizatio
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># Get the historical data of the ETFs and exchange to EUR</span>
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>etfs <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame()
-</span></span><span style="display:flex;"><span>cc <span style="color:#f92672">=</span> CurrencyConverter(fallback_on_missing_rate<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, fallback_on_wrong_date<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>cc <span style="color:#f92672">=</span> CurrencyConverter(fallback_on_missing_rate<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, fallback_on_wrong_date<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True&#39;</span>)
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> symbol <span style="color:#f92672">in</span> etfs_pd<span style="color:#f92672">.</span>index:
-</span></span><span style="display:flex;"><span>    history <span style="color:#f92672">=</span> yf<span style="color:#f92672">.</span>download(symbol, start<span style="color:#f92672">=</span>START_DATE, end<span style="color:#f92672">=</span>END_DATE,
-</span></span><span style="display:flex;"><span>                          auto_adjust<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, multi_level_index<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)[<span style="color:#e6db74">&#39;Adj Close&#39;</span>]
+</span></span><span style="display:flex;"><span>    history <span style="color:#f92672">=</span> yf<span style="color:#f92672">.</span>download(symbol, start<span style="color:#f92672">=</span>START_DATE, end<span style="color:#f92672">=</span>END_DATE)[<span style="color:#e6db74">&#39;Adj Close&#39;</span>]
 </span></span><span style="display:flex;"><span>    dataframe <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(history)
 </span></span><span style="display:flex;"><span>    currency <span style="color:#f92672">=</span> yf<span style="color:#f92672">.</span>Ticker(symbol)<span style="color:#f92672">.</span>info[<span style="color:#e6db74">&#39;currency&#39;</span>]<span style="color:#f92672">.</span>upper()
 </span></span><span style="display:flex;"><span>    dataframe<span style="color:#f92672">.</span>columns <span style="color:#f92672">=</span> [ symbol <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39;:&#39;</span> <span style="color:#f92672">+</span> currency ]
@@ -362,8 +361,10 @@ I will use the PyPortfolioOpt is a library that implements portfolio optimizatio
 </span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Merge everything</span>
 </span></span><span style="display:flex;"><span>    etfs <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>concat([ etfs, dataframe], axis<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;columns&#39;</span>)
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Fill missing values with the previous available value.</span>
-</span></span><span style="display:flex;"><span>etfs<span style="color:#f92672">.</span>ffill(inplace<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Fill any NA values with the best forward or backarwd value</span>
+</span></span><span style="display:flex;"><span>etfs<span style="color:#f92672">.</span>fillna(method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;ffill&#39;</span>, inplace<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">del</span> cc, symbol, history, dataframe, currency
 </span></span></code></pre></div><pre><code>[*********************100%***********************]  1 of 1 completed
 [*********************100%***********************]  1 of 1 completed
 [*********************100%***********************]  1 of 1 completed
@@ -377,22 +378,14 @@ I will use the PyPortfolioOpt is a library that implements portfolio optimizatio
 [*********************100%***********************]  1 of 1 completed
 [*********************100%***********************]  1 of 1 completed
 </code></pre>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># Get the market reference and use the currency of its quoted price.</span>
+<p>The Amsterdam listing trades in euros. The figures below come from the original notebook, which applied an unnecessary USD-to-EUR conversion. See the <a href="https://www.ishares.com/uk/professionals/en/products/251882/ishares-msci-world-ucits-etf-acc-fund">fund listing details</a>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># Get the Amsterdam listing (IWDA.AS), quoted in EUR.</span>
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>market <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(yf<span style="color:#f92672">.</span>download(ALL_WORLD, start<span style="color:#f92672">=</span>START_DATE, end<span style="color:#f92672">=</span>END_DATE,
-</span></span><span style="display:flex;"><span>                                  auto_adjust<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, multi_level_index<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)[<span style="color:#e6db74">&#39;Adj Close&#39;</span>])
-</span></span><span style="display:flex;"><span>currency <span style="color:#f92672">=</span> yf<span style="color:#f92672">.</span>Ticker(ALL_WORLD)<span style="color:#f92672">.</span>info[<span style="color:#e6db74">&#39;currency&#39;</span>]<span style="color:#f92672">.</span>upper()
-</span></span><span style="display:flex;"><span>market<span style="color:#f92672">.</span>columns <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#39;Market Ref:&#39;</span> <span style="color:#f92672">+</span> currency]
+</span></span><span style="display:flex;"><span>market <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(yf<span style="color:#f92672">.</span>download(ALL_WORLD, start<span style="color:#f92672">=</span>START_DATE, end<span style="color:#f92672">=</span>END_DATE)[<span style="color:#e6db74">&#39;Adj Close&#39;</span>])
+</span></span><span style="display:flex;"><span>market<span style="color:#f92672">.</span>columns <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#39;Market Ref:EUR&#39;</span>]
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> currency <span style="color:#f92672">!=</span> <span style="color:#e6db74">&#39;EUR&#39;</span>:
-</span></span><span style="display:flex;"><span>    cc <span style="color:#f92672">=</span> CurrencyConverter(fallback_on_missing_rate<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, fallback_on_wrong_date<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> index <span style="color:#f92672">in</span> market<span style="color:#f92672">.</span>index:
-</span></span><span style="display:flex;"><span>        original_value <span style="color:#f92672">=</span> market<span style="color:#f92672">.</span>at[index, <span style="color:#e6db74">&#39;Market Ref:&#39;</span> <span style="color:#f92672">+</span> currency]
-</span></span><span style="display:flex;"><span>        value <span style="color:#f92672">=</span> cc<span style="color:#f92672">.</span>convert(original_value, currency, <span style="color:#e6db74">&#39;EUR&#39;</span>, date<span style="color:#f92672">=</span>index<span style="color:#f92672">.</span>to_pydatetime())
-</span></span><span style="display:flex;"><span>        market<span style="color:#f92672">.</span>at[index, <span style="color:#e6db74">&#39;Market Ref:EUR&#39;</span>] <span style="color:#f92672">=</span> value
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Fill missing values with the previous available value.</span>
-</span></span><span style="display:flex;"><span>market<span style="color:#f92672">.</span>ffill(inplace<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Fill any NA values with the best forward or backarwd value</span>
+</span></span><span style="display:flex;"><span>market<span style="color:#f92672">.</span>fillna(method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;ffill&#39;</span>, inplace<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
 </span></span></code></pre></div><pre><code>[*********************100%***********************]  1 of 1 completed
 </code></pre>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># Clean up dataframes and keep only EUR with the symbol name</span>
@@ -638,7 +631,7 @@ I will use the PyPortfolioOpt is a library that implements portfolio optimizatio
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        1059 Words
+        1033 Words
       </p>
 
       <p>

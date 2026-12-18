@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="Introduction Structured bindings, introduced in C&#43;&#43;17, allow developers to bind multiple variables to the elements of a tuple-like object in a single, declarative statement. This feature was proposed by Herb Sutter, Bjarne Stroustrup, and Gabriel Dos Reis as part of the C&#43;&#43;17 standardisation process. In essence, structured bindings enable decomposing an object (such as an std::tuple, std::pair, or a struct) into separate named variables without explicit getters or std::tie. As Herb Sutter described, it’s “much like std::tie, except without having to have variables of the correct type already available”. This simplification enhances both readability and safety, especially when handling multiple return values or complex data structures.">
 	<meta itemprop="datePublished" content="2025-06-03T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2025-06-03T00:00:00+00:00">
-	<meta itemprop="wordCount" content="4334">
+	<meta itemprop="wordCount" content="4362">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -238,7 +238,7 @@
 <p><strong>How the compiler handles it:</strong> When you write <code>auto [x, y, z] = expr;</code>, the compiler essentially does the following behind the scenes:</p>
 <ul>
 <li>
-<p><strong>Introduces a temporary</strong> (with a unique name, often called <code>e</code> in explanations) to hold the value of <code>expr</code>. This ensures that if <code>expr</code> is an rvalue (temporary), it is stored and won’t evaporate immediately. The proposal P0217R3 clarifies that the <em>“introduced variables are, in all cases, references to the value of the initializer”</em>, meaning no unnecessary copies of individual elements are made. With plain <code>auto</code>, the declaration creates a hidden object from the initializer. With <code>auto&amp;</code>, it binds a reference to an lvalue.</p>
+<p><strong>Introduces a temporary</strong> (with a unique name, often called <code>e</code> in explanations) to hold the value of <code>expr</code>. This ensures that if <code>expr</code> is an rvalue (temporary), it is stored and won’t evaporate immediately. The proposal P0217R3 clarifies that the <em>“introduced variables are, in all cases, references to the value of the initializer”</em>, meaning no unnecessary copies of individual elements are made. If <code>expr</code> is an lvalue, <code>e</code> will be a reference to it; if <code>expr</code> is an rvalue, <code>e</code> will be a new object (typically using move or copy construction from the temporary).</p>
 </li>
 <li>
 <p><strong>Determines the binding method</strong> based on <code>e</code>’s type <code>E</code>:</p>
@@ -254,7 +254,7 @@
 </ul>
 <p>One subtle detail is that the <code>auto</code> in structured bindings can be qualified. We may write <code>const auto [x, y] = expr;</code> to make the newly introduced variables <code>x</code> and <code>y</code> const, or <code>auto&amp; [x, y] = expr;</code> to have them bind as references. Notably, writing <code>auto&amp;</code> (or <code>const auto&amp;</code>) before the bracket forces the compiler to treat the hidden <code>e</code> as a reference to the initializer. This distinction affects whether the elements are copied or referenced:</p>
 <ul>
-<li>Using <strong><code>auto [..]</code></strong> with an lvalue copies the initializer into the hidden object. In a simple struct, the names bind to the members of that copy.</li>
+<li>Using <strong><code>auto [..]</code></strong> will usually copy the elements if <code>expr</code> is an lvalue. (The hidden <code>e</code> becomes a reference to the original, but then each named element is conceptually a copy by value. For many types, compilers can optimise this, and if the object is a temporary, the copy might be elided or occur as part of returning.)</li>
 <li>Using <strong><code>auto&amp; [..]</code></strong> ensures you truly refer to the original elements without copying. For example, <code>auto&amp; [nameRef, ageRef] = p;</code> will bind <code>nameRef</code> directly to <code>p.name</code> (as a reference) and <code>ageRef</code> to <code>p.age</code>. If <code>p</code> were a temporary, <code>auto&amp;</code> would not be allowed (non-const reference cannot bind to rvalue), so you’d use <code>const auto&amp; [x,y]</code> to bind to a temporary struct or tuple.</li>
 </ul>
 <p>It’s worth emphasising that structured bindings are purely a compile-time <strong>binding mechanism</strong>; there is no new runtime cost. They leverage existing tuple and struct interfaces. In fact, the C++ committee ensured that implementing structured bindings didn’t require introducing new core language concepts beyond a clever combination of template traits (<code>std::tuple_size</code> and <code>std::tuple_element</code>) and reference binding rules.</p>
@@ -281,7 +281,7 @@
 </span></span></code></pre></div><p>This range-based for loop uses <code>const auto&amp; [word, count]</code> to unpack each <code>std::pair&lt;const std::string, int&gt;</code> in the map into two variables. This is <strong>much cleaner</strong> than manually accessing <code>pair.first</code> and <code>pair.second</code> inside the loop. Structured bindings integrate perfectly with range-based loops, making code involving associative containers or other pair-like ranges more readable.</p>
 </li>
 <li>
-<p><strong>Decomposing a struct with public members:</strong> Here, <code>values</code> is the input vector and <code>computeRange</code> is a function supplied by the program.</p>
+<p><strong>Decomposing a struct with public members:</strong></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">struct</span> <span style="color:#a6e22e">Result</span> { <span style="color:#66d9ef">double</span> min; <span style="color:#66d9ef">double</span> max; };
 </span></span><span style="display:flex;"><span>Result <span style="color:#a6e22e">computeRange</span>(<span style="color:#66d9ef">const</span> std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">double</span><span style="color:#f92672">&gt;&amp;</span> data);
 </span></span><span style="display:flex;"><span>
@@ -359,11 +359,11 @@
 <ul>
 <li>
 <p><strong>Requires exact matches and specific conditions:</strong> When decomposing, the number of variables in the brackets must exactly equal the number of elements in the object. If you put fewer or more names than elements, the code simply won’t compile. Unlike some scripting languages, C++17 doesn’t provide a built-in mechanism to ignore values (there is no direct equivalent of a &ldquo;wildcard&rdquo;). The common workaround is to name an unused variable (e.g. <code>_</code> or <code>ignore</code>) and simply not use it, possibly marking it <code>[[maybe_unused]]</code> to silence warnings. For example:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">// Leaving the middle name blank would be a syntax error.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">// Name it even when you do not use its value.
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> [id, <span style="color:#75715e">/*unused*/</span> , value] <span style="color:#f92672">=</span> getData(); <span style="color:#75715e">// This is NOT valid C\++ syntax
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">// Instead:
 </span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> [id, ignore, value] <span style="color:#f92672">=</span> getData();
-</span></span><span style="display:flex;"><span>(<span style="color:#66d9ef">void</span>)ignore;
-</span></span></code></pre></div><p>Every element must be accounted for. This strictness is usually beneficial (preventing accidental data drop), but it means that if you only care about some of the values, you still need to provide dummy names for the rest. In contrast, <code>std::tie</code> allowed using <code>std::ignore</code> to skip elements, but structured bindings currently have no native skip symbol.</p>
+</span></span><span style="display:flex;"><span>(<span style="color:#66d9ef">void</span>)ignore; <span style="color:#75715e">// or [[maybe_unused]] on ignore&#39;s declaration
+</span></span></span></code></pre></div><p>Every element must be accounted for. This strictness is usually beneficial (preventing accidental data drop), but it means that if you only care about some of the values, you still need to provide dummy names for the rest. In contrast, <code>std::tie</code> allowed using <code>std::ignore</code> to skip elements, but structured bindings currently have no native skip symbol.</p>
 </li>
 <li>
 <p><strong>Only works in specific contexts:</strong> Structured binding declarations are allowed in block scopes, <code>if</code>/<code>switch</code> initialisers, range-based <code>for</code> loops, and as <code>static</code> local variables. However, you <strong>cannot use structured bindings as function parameters or in lambda captures</strong> (as of C++17/20). For instance, you cannot write <code>void foo(auto [x,y]);</code> to accept a pair as two parameters – the language does not support that form. Similarly, a lambda like <code>[a,b]{ return a+b; }</code> is not a valid capture list to decompose a tuple captured by the lambda. There were proposals (e.g., P0931 in 2018) to extend structured bindings to such contexts, but they were not adopted. The recommended approach is to capture the tuple/pair by value or reference and then perform a structured binding inside the function or lambda body. This limitation might be revisited in future C++ standards, but in the meantime it slightly reduces where you can directly apply the syntax.</p>
@@ -431,7 +431,7 @@
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        4334 Words
+        4362 Words
       </p>
 
       <p>

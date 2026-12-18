@@ -48,7 +48,7 @@ This can be very useful when we want to integrate existing piece of code, or wri
 The way exposed in this post will make use of Boost, a peer reviewed C&#43;&#43; set of libraries. In paticular, we will use Boost-Python">
 	<meta itemprop="datePublished" content="2020-08-04T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2020-08-04T00:00:00+00:00">
-	<meta itemprop="wordCount" content="484">
+	<meta itemprop="wordCount" content="452">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Python,Cpp">
 
@@ -187,7 +187,7 @@ The way exposed in this post will make use of Boost, a peer reviewed C&#43;&#43;
 <p>The way exposed in this post will make use of <a href="https://www.boost.org/">Boost</a>, a peer reviewed C++ set of libraries. In paticular, we will use <a href="https://www.boost.org/doc/libs/1_75_0/libs/python/doc/html/index.html">Boost-Python</a></p>
 <h2 id="installing-boost">Installing Boost</h2>
 <p>The first step is to install the package <code>Boost</code>:</p>
-<pre tabindex="0"><code>wget https://archives.boost.io/release/1.75.0/source/boost_1_75_0.tar.gz
+<pre tabindex="0"><code>wget https://dl.bintray.com/boostorg/release/1.75.0/source/boost_1_75_0.tar.gz
 tar -xzf boost_1_75_0.tar.gz
 </code></pre><p>We can try if everything is working correctly, with a simple program with Boost (copied from the original documentation)</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C++" data-lang="C++"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;boost/lambda/lambda.hpp&gt;</span><span style="color:#75715e">
@@ -210,8 +210,7 @@ tar -xzf boost_1_75_0.tar.gz
 </span></span><span style="display:flex;"><span><span style="color:#ae81ff">3</span> <span style="color:#ae81ff">6</span> <span style="color:#ae81ff">9</span> 
 </span></span><span style="display:flex;"><span>luis@BARE:~/projects/How to build libraries in CPP to use in Python$ 
 </span></span></code></pre></div><h2 id="installing-boost-python">Installing Boost-Python</h2>
-<p>On Ubuntu 24.04, run <code>sudo apt-get install libboost-python-dev python3-dev</code> and continue to the example. The manual build below requires a Python version compatible with Boost 1.75.</p>
-<p>Enter the <code>boost_1_75_0</code> directory and run <code>./bootstrap.sh --show-libraries</code> to list the Boost libraries that require a separate build.</p>
+<p>First let&rsquo;s enter into the boost directory <code>boost_1_75_0</code> and we can run <code>./bootstrap.sh --show-libraries</code> to see the non-header only libraries provided by Boost.</p>
 <p>We should see something similar to this at the end</p>
 <pre tabindex="0"><code>The Boost libraries requiring separate building and installation are:
     - atomic
@@ -252,19 +251,13 @@ tar -xzf boost_1_75_0.tar.gz
 <pre tabindex="0"><code>sudo ./b2 install
 </code></pre><p>If you ignore the step of specifying the libraries to build, the full build with take a long time&hellip;.</p>
 <h2 id="example">Example</h2>
-<p>From the directory that contains <code>boost_1_75_0</code>, copy the tutorial files into <code>example-1</code>:</p>
-<pre tabindex="0"><code>mkdir -p example-1
-cp -Rf boost_1_75_0/libs/python/example/tutorial/* example-1/
+<p>First, let&rsquo;s copy the content of the tutorial included with Boost into the folder <code>example-1</code></p>
+<pre tabindex="0"><code>cp -Rf boost_1_75_0/libs/python/example/tutorial/* example-1/
 </code></pre><p>We should have three files in the folder</p>
 <pre tabindex="0"><code>luis@BARE:~/projects/How to build libraries in CPP to use in Python/example-1$ ls
 hello.cpp  hello.py  Jamfile
 luis@BARE:~/projects/How to build libraries in CPP to use in Python/example-1$
-</code></pre><p>On Ubuntu 24.04, build the module with the Boost.Python library for Python 3.12:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>cd example-1
-</span></span><span style="display:flex;"><span>c++ -shared -fPIC <span style="color:#66d9ef">$(</span>python3-config --includes<span style="color:#66d9ef">)</span> hello.cpp <span style="color:#ae81ff">\
-</span></span></span><span style="display:flex;"><span>    -o <span style="color:#e6db74">&#34;hello_ext</span><span style="color:#66d9ef">$(</span>python3-config --extension-suffix<span style="color:#66d9ef">)</span><span style="color:#e6db74">&#34;</span> -lboost_python312
-</span></span><span style="display:flex;"><span>python3 hello.py
-</span></span></code></pre></div><p>The script prints <code>hello, world</code>.</p>
+</code></pre><p>Now we execute bjam and next we execute <code>python hello.py</code>. If everything went well, we should see <code>hello world!</code> as the output.</p>
 <p>In the future I will write a post and how to implement a library to operate with complex numbers in C++ and its use in Python</p>
 
       </div>
@@ -299,7 +292,7 @@ luis@BARE:~/projects/How to build libraries in CPP to use in Python/example-1$
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        484 Words
+        452 Words
       </p>
 
       <p>

@@ -48,7 +48,7 @@ threading multiprocessing concurrent.futures The first option, threading is usef
 The second option, multiprocessing, is used with intensive CPU tasks, and the processing will be distributed in all the cores of our machine. The disadvantage of multiprocessing is that all the information and objects should be serializable. To know is an object is serializable, you can try to pickle and unpickle. If the process goes without error, you can use multiprocessing as a rule of the tumb.">
 	<meta itemprop="datePublished" content="2021-03-22T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2021-03-22T00:00:00+00:00">
-	<meta itemprop="wordCount" content="401">
+	<meta itemprop="wordCount" content="391">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Python,Parallel">
 
@@ -190,7 +190,7 @@ The second option, multiprocessing, is used with intensive CPU tasks, and the pr
 <p>The first option, <code>threading</code> is useful with I/O and networking tasks, as the parallelization remains in a single core.</p>
 <p>The second option, <code>multiprocessing</code>, is used with intensive CPU tasks, and the processing will be distributed in all the cores of our machine. The disadvantage of <code>multiprocessing</code> is that all the information and objects should be serializable. To know is an object is serializable, you can try to <code>pickle</code> and <code>unpickle</code>. If the process goes without error, you can use  <code>multiprocessing</code> as a rule of the tumb.</p>
 <p>The last option, <code>concurrent.futures</code> offers an API to use <code>threading</code> and <code>multiprocessing</code> with the same interface. The interface, in my opinion, is cleaner, and you can start programming and later on decide if you want to make use of <code>threading</code> or <code>multiprocessing</code> as the backend.</p>
-<p>Run the cells in order in Jupyter. The <code>%%time</code> cell magic measures elapsed time. This example uses the threading backend.</p>
+<p>In this example, I will use the backend of <code>threading</code></p>
 <p>Let&rsquo;s start. First, we import the modules.</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> concurrent.futures
 </span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> time
@@ -261,7 +261,7 @@ Wall time: 5.01 s
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        401 Words
+        391 Words
       </p>
 
       <p>

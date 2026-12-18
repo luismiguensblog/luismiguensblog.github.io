@@ -48,7 +48,7 @@ Ceph aims primarily for entirely distributed operation without a single point of
 In this way, administrators have a single, consolidated system that avoids silos and collects the storage within a common management framework. As a result, Ceph consolidates several storage use cases and improves resource utilization. It also lets an organization deploy servers where needed.">
 	<meta itemprop="datePublished" content="2021-06-05T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2021-06-05T00:00:00+00:00">
-	<meta itemprop="wordCount" content="1697">
+	<meta itemprop="wordCount" content="1684">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Cloud,Storage">
 
@@ -163,7 +163,7 @@ In this way, administrators have a single, consolidated system that avoids silos
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        9 minutes
+        8 minutes
 
         
       </p>
@@ -237,8 +237,7 @@ a consistent experience across every Kubernetes environment.</li>
 </span></span></code></pre></div></li>
 </ul>
 <p>Now to provide the services to start a cluster, we need to boostrap:</p>
-<p><code>cephadm bootstrap --mon-ip 192.0.2.10</code></p>
-<p>Replace <code>192.0.2.10</code> with the local IP address of the monitor host.</p>
+<p><code>cephadm bootstrap --mon-ip &lt;YOUR LOCAL IP ADDRESS&gt;</code></p>
 <p>After the installation, you will see something similar to the following.</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>Ceph Dashboard is now available at:
 </span></span><span style="display:flex;"><span> 
@@ -268,8 +267,8 @@ a consistent experience across every Kubernetes environment.</li>
 <p>To add all available unused space to CEPH, we have the command:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>ceph orch apply osd --all-available-devices
 </span></span></code></pre></div><p>We can add <code>--dry-run</code>, to simulate the command rather than execute.</p>
-<p>To specify one device, replace <code>HOST</code> and <code>DEVICE</code> with the cluster hostname and device name.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>ceph orch daemon add osd HOST:/dev/DEVICE
+<p>Otherwise, we will need to specify the device to use</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>ceph orch daemon add osd &lt;hostname&gt;:/dev/sd&lt;letter&gt;
 </span></span></code></pre></div><p><strong>Important to note that it is different from the minio object store, in which we will specify a directory to use. In ceph, we need to select a storage device, raw, without any filesystem nor partitions.</strong></p>
 <p>In my case, I have two external USB Disks that I am going to use for storage. Because the disk contains some old data, I will (partially) zero the devices.</p>
 <h3 id="zeroing-existing-hard-drives">Zeroing existing hard drives</h3>
@@ -309,7 +308,7 @@ However, in production, you should remember that you need several machines (&gt;
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>apt-get install ceph-fuse ceph-common
 </span></span></code></pre></div><p>Adapt the installation command in case you are in a not Debian-based distribution.</p>
 <p>Now, we can mount:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>ceph-fuse --id admin -m 192.168.178.30:6789 ./test/
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>ceph-fuse -id admin -m 192.168.178.30:6789 ./test/
 </span></span></code></pre></div><p>I created several directories and files in the test mount point and checking in the Dashboard, and you can see the user is connected to the cluster. You can also see in the Dashboard the directories created in the root of Bigfoot.</p>
 <h2 id="creating-an-object-storage">Creating an object storage</h2>
 <p>Now, let&rsquo;s set up our object storage. First, we need to create a pool the services and the pool:</p>
@@ -374,7 +373,7 @@ However, in production, you should remember that you need several machines (&gt;
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        1697 Words
+        1684 Words
       </p>
 
       <p>

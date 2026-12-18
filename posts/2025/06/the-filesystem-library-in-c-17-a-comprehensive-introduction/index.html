@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="In modern C&#43;&#43; development, managing files and directories is a common requirement – from reading configuration files to generating logs or processing batches of data files. Until C&#43;&#43;17, the language lacked a standard, platform-neutral way to perform filesystem operations. C&#43;&#43; developers either resorted to operating system APIs or relied on third-party libraries, leading to non-portable code or extra dependencies. With C&#43;&#43;17, the new &lt;filesystem&gt; library (in namespace std::filesystem) filled this gap by providing a rich set of tools for files and directories. In this post, I will introduce the C&#43;&#43;17 filesystem library, examine its historical background, detail its components, and demonstrate how to use it with code examples. Along the way, I will offer a critical perspective on its design decisions, impact, and limitations, using British English spelling and an analytical tone targeted at experienced C&#43;&#43; developers.">
 	<meta itemprop="datePublished" content="2025-06-30T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2025-06-30T00:00:00+00:00">
-	<meta itemprop="wordCount" content="4403">
+	<meta itemprop="wordCount" content="4419">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -273,9 +273,11 @@
 <p><strong>Type checking functions</strong>: As noted, <code>fs::is_regular_file(p)</code>, <code>fs::is_directory(p)</code>, <code>fs::is_symlink(p)</code>, <code>fs::is_empty(p)</code> (checks if file is empty or directory has no contents), etc., allow quick inquiry of what a path represents. These are boolean functions that internally use <code>status(p).type()</code> to compare against <code>fs::file_type::regular</code> or <code>directory</code> and so on.</p>
 </li>
 <li>
-<p><strong>File size and time</strong>: <code>fs::file_size(p)</code> returns the size of a regular file in bytes (as a <code>uintmax_t</code>). It will throw if used on a directory or non-regular file (you might want to check <code>is_regular_file</code> first). <code>fs::last_write_time(p)</code> returns a time point (<code>fs::file_time_type</code>) representing the last modification timestamp of the file or directory. In C++17, the file clock is implementation-defined. Use the timestamp directly for file time comparisons. See <a href="https://en.cppreference.com/cpp/filesystem/file_time_type"><code>std::filesystem::file_time_type</code></a>.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> modified <span style="color:#f92672">=</span> fs<span style="color:#f92672">::</span>last_write_time(p);
-</span></span></code></pre></div></li>
+<p><strong>File size and time</strong>: <code>fs::file_size(p)</code> returns the size of a regular file in bytes (as a <code>uintmax_t</code>). It will throw if used on a directory or non-regular file (you might want to check <code>is_regular_file</code> first). <code>fs::last_write_time(p)</code> returns a time point (<code>fs::file_time_type</code>) representing the last modification timestamp of the file or directory. This conversion to calendar time works if your C++17 implementation uses <code>std::chrono::system_clock</code> for file times:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> ftime <span style="color:#f92672">=</span> fs<span style="color:#f92672">::</span>last_write_time(p);
+</span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>time_t cftime <span style="color:#f92672">=</span> <span style="color:#66d9ef">decltype</span>(ftime)<span style="color:#f92672">::</span>clock<span style="color:#f92672">::</span>to_time_t(ftime);
+</span></span></code></pre></div><p>In portable C++17 code, compare file timestamps directly. See the <a href="https://en.cppreference.com/cpp/filesystem/file_time_type">clock requirements for <code>file_time_type</code></a>.</p>
+</li>
 <li>
 <p><strong>Permissions</strong>: The library also supports querying and modifying file permissions. Every <code>fs::file_status</code> contains a <code>fs::perms</code> (an enumeration of permission bits similar to POSIX file permissions). You can call <code>fs::status(p).permissions()</code> to get the current permissions, and use <code>fs::permissions(p, newPerms)</code> to change them (with options to add/remove bits or replace them). This is a more advanced feature and is subject to platform support (e.g., Windows has a more complex ACL model, so <code>&lt;filesystem&gt;</code> maps the basic read/write/exec flags in a limited way).</p>
 </li>
@@ -354,7 +356,7 @@
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        4403 Words
+        4419 Words
       </p>
 
       <p>

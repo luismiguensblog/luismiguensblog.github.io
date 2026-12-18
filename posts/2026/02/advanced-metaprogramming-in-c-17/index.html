@@ -44,7 +44,7 @@
 	<meta itemprop="description" content="Metaprogramming, writing programs that manipulate or generate other programs, is a powerful technique in C&#43;&#43;. In particular, compile-time metaprogramming allows computations to be performed during compilation rather than at runtime. C&#43;&#43;17 provides robust tools for this, building on a long history of template tricks and modern constexpr capabilities. In this post, I will examine advanced metaprogramming techniques in C&#43;&#43;17, including the classic art of template metaprogramming, modern constexpr functions and compile-time computations, and the C&#43;&#43;17 if constexpr feature for compile-time branching. Along the way, we’ll discuss examples to illustrate these concepts, weigh the benefits and drawbacks of compile-time programming, and share best practices in a formal yet personal analytical style.">
 	<meta itemprop="datePublished" content="2026-02-02T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2026-02-02T00:00:00+00:00">
-	<meta itemprop="wordCount" content="1499">
+	<meta itemprop="wordCount" content="1557">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="C_cpp,Programming">
 
@@ -216,24 +216,30 @@
 <li><strong>Flexible Execution:</strong> <code>constexpr</code> functions can run at compile time or runtime depending on context.</li>
 <li><strong>Performance Benefits:</strong> By shifting computations to compile time, you can reduce runtime overhead.</li>
 </ul>
-<p><strong>Advanced Example – Compile-Time Lookup Table:</strong></p>
+<p><strong>Advanced Example – Compile-Time Lookup Table:</strong> This example uses GCC’s compile-time <code>std::sin</code> extension in C++17.</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;array&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;cmath&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;cstddef&gt;</span><span style="color:#75715e">
 </span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">constexpr</span> std<span style="color:#f92672">::</span>size_t TABLE_SIZE <span style="color:#f92672">=</span> <span style="color:#ae81ff">1024</span>;
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">constexpr</span> std<span style="color:#f92672">::</span>array<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">unsigned</span> <span style="color:#66d9ef">long</span>, TABLE_SIZE<span style="color:#f92672">&gt;</span> generate_square_table() {
-</span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>array<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">unsigned</span> <span style="color:#66d9ef">long</span>, TABLE_SIZE<span style="color:#f92672">&gt;</span> table{};
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> (std<span style="color:#f92672">::</span>size_t i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> table.size(); <span style="color:#f92672">++</span>i) {
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">auto</span> value <span style="color:#f92672">=</span> <span style="color:#66d9ef">static_cast</span><span style="color:#f92672">&lt;</span><span style="color:#66d9ef">unsigned</span> <span style="color:#66d9ef">long</span><span style="color:#f92672">&gt;</span>(i);
-</span></span><span style="display:flex;"><span>        table[i] <span style="color:#f92672">=</span> value <span style="color:#f92672">*</span> value;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">constexpr</span> std<span style="color:#f92672">::</span>size_t SINE_TABLE_SIZE <span style="color:#f92672">=</span> <span style="color:#ae81ff">1024</span>;
+</span></span><span style="display:flex;"><span> 
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">constexpr</span> std<span style="color:#f92672">::</span>array<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">double</span>, SINE_TABLE_SIZE<span style="color:#f92672">&gt;</span> generate_sine_table() {
+</span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>array<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">double</span>, SINE_TABLE_SIZE<span style="color:#f92672">&gt;</span> table{}; 
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> (std<span style="color:#f92672">::</span>size_t i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> SINE_TABLE_SIZE; <span style="color:#f92672">++</span>i) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">double</span> angle <span style="color:#f92672">=</span> (<span style="color:#ae81ff">2.0</span> <span style="color:#f92672">*</span> M_PI <span style="color:#f92672">*</span> i) <span style="color:#f92672">/</span> SINE_TABLE_SIZE;
+</span></span><span style="display:flex;"><span>        table[i] <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>sin(angle);
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> table;
 </span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">constexpr</span> <span style="color:#66d9ef">auto</span> SQUARE_TABLE <span style="color:#f92672">=</span> generate_square_table();
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">static_assert</span>(SQUARE_TABLE[<span style="color:#ae81ff">12</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">144</span>);
-</span></span></code></pre></div><p>The compiler calculates all 1024 squares. At runtime, code can look up the square of an integer from 0 to 1023 in the table.</p>
+</span></span><span style="display:flex;"><span> 
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">constexpr</span> <span style="color:#66d9ef">auto</span> SINE_TABLE <span style="color:#f92672">=</span> generate_sine_table();  <span style="color:#75715e">// computed at compile time!
+</span></span></span><span style="display:flex;"><span> 
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">double</span> <span style="color:#a6e22e">fast_sin</span>(<span style="color:#66d9ef">double</span> angle) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">auto</span> step <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>fmod(angle, <span style="color:#ae81ff">2.0</span> <span style="color:#f92672">*</span> M_PI) <span style="color:#f92672">*</span> SINE_TABLE_SIZE <span style="color:#f92672">/</span> (<span style="color:#ae81ff">2.0</span> <span style="color:#f92672">*</span> M_PI);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">auto</span> index <span style="color:#f92672">=</span> <span style="color:#66d9ef">static_cast</span><span style="color:#f92672">&lt;</span>std<span style="color:#f92672">::</span>size_t<span style="color:#f92672">&gt;</span>(step <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">?</span> step <span style="color:#f92672">+</span> SINE_TABLE_SIZE : step) <span style="color:#f92672">%</span> SINE_TABLE_SIZE;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> SINE_TABLE[index];
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>All 1024 sine values are calculated during compilation and stored as constants in the program image. At runtime, <code>fast_sin(x)</code> just normalizes the angle and does an array lookup – no heavy math needed.</p>
 <p><strong>Standard Library Metaprogramming Utilities:</strong> Beyond <code>constexpr</code> functions, modern C++ provides a rich set of library utilities for metaprogramming. The <code>&lt;type_traits&gt;</code> header contains <strong>type traits</strong> (e.g. <code>std::is_integral</code>, <code>std::is_same</code>, etc.) implemented via templates, which let you query or transform types at compile time. C++17 expanded this with features like <code>std::void_t</code> and new <em>compile-time logical operators</em> <code>std::conjunction</code>, <code>std::disjunction</code>, and <code>std::negation</code>. It also introduced <em>variable templates</em> for traits, like <code>std::is_integral_v&lt;T&gt;</code>, which improve readability of compile-time code.</p>
 <h2 id="compile-time-branching-with-if-constexpr">Compile-Time Branching with <code>if constexpr</code></h2>
 <p>One of the marquee features of C++17 for metaprogramming is the <code>if constexpr</code> construct. Put simply, <code>if constexpr</code> is a compile-time <code>if</code> statement: it allows the compiler to choose a code path <em>during compilation</em> based on a constant condition. This feature provides a cleaner and more intuitive alternative to older techniques like SFINAE and <code>std::enable_if</code>.</p>
@@ -321,7 +327,7 @@
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        1499 Words
+        1557 Words
       </p>
 
       <p>

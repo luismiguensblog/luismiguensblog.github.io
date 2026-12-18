@@ -219,16 +219,16 @@ The motivation for designing MQTT was to create a lightweight and bandwidth-effi
 <p>For this test, we will need to open two consoles: In the first place, one to execute the command to receive messages (mosquitto_sub) and in the second place, we send the messages.</p>
 <p>Do not revert the order, as by default messages in mosquitto are not persistent, and if you publish and nobody was subscribed to that topic, the message is lost.</p>
 <p>The result should look like</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span>(base) luis@BARE:~$ docker exec mosquitto-test mosquitto_sub -h localhost -t hello/world -d
-</span></span><span style="display:flex;"><span>Client (null) sending CONNECT
-</span></span><span style="display:flex;"><span>Client (null) received CONNACK (0)
-</span></span><span style="display:flex;"><span>Client (null) sending SUBSCRIBE (Mid: 1, Topic: hello/world, QoS: 0, Options: 0x00)
-</span></span><span style="display:flex;"><span>Client (null) received SUBACK
-</span></span><span style="display:flex;"><span>Subscribed (mid: 1): 0
-</span></span><span style="display:flex;"><span>Client (null) received PUBLISH (d0, q0, r0, m0, &#39;hello/world&#39;, ... (11 bytes))
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#f92672">(</span>base<span style="color:#f92672">)</span> luis@BARE:~$ docker exec mosquitto-test mosquitto_sub -h localhost -t hello/world -d
+</span></span><span style="display:flex;"><span>Client <span style="color:#f92672">(</span>null<span style="color:#f92672">)</span> sending CONNECT
+</span></span><span style="display:flex;"><span>Client <span style="color:#f92672">(</span>null<span style="color:#f92672">)</span> received CONNACK <span style="color:#f92672">(</span>0<span style="color:#f92672">)</span>
+</span></span><span style="display:flex;"><span>Client <span style="color:#f92672">(</span>null<span style="color:#f92672">)</span> sending SUBSCRIBE <span style="color:#f92672">(</span>Mid: 1, Topic: hello/world, QoS: 0, Options: 0x00<span style="color:#f92672">)</span>
+</span></span><span style="display:flex;"><span>Client <span style="color:#f92672">(</span>null<span style="color:#f92672">)</span> received SUBACK
+</span></span><span style="display:flex;"><span>Subscribed <span style="color:#f92672">(</span>mid: 1<span style="color:#f92672">)</span>: <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>Client <span style="color:#f92672">(</span>null<span style="color:#f92672">)</span> received PUBLISH <span style="color:#f92672">(</span>d0, q0, r0, m0, <span style="color:#e6db74">&#39;hello/world&#39;</span>, ... <span style="color:#f92672">(</span><span style="color:#ae81ff">11</span> bytes<span style="color:#f92672">))</span>
 </span></span><span style="display:flex;"><span>Hello world
 </span></span><span style="display:flex;"><span>^C
-</span></span><span style="display:flex;"><span>(base) luis@BARE:~$ 
+</span></span><span style="display:flex;"><span><span style="color:#f92672">(</span>base<span style="color:#f92672">)</span> luis@BARE:~$ 
 </span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e">#Sending messages </span>
 </span></span><span style="display:flex;"><span>docker exec mosquitto-test mosquitto_pub -h localhost -m <span style="color:#e6db74">&#39;Hello world&#39;</span> -t hello/world -d
 </span></span></code></pre></div><pre><code>Client (null) sending CONNECT
@@ -236,7 +236,7 @@ Client (null) received CONNACK (0)
 Client (null) sending PUBLISH (d0, q0, r0, m1, 'hello/world', ... (11 bytes))
 Client (null) sending DISCONNECT
 </code></pre>
-
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"></code></pre></div>
       </div>
     </article>
 

@@ -46,7 +46,7 @@ In the world of programming, threads are a crucial concept that allows for concu
 In the world of programming, threads are a crucial concept that allows for concurrent execution within a single process. This concurrent execution is made possible through multithreading, a widespread technique in modern programming. However, when multiple threads access a shared resource, synchronization problems can arise. In this blog post, we’ll explore how to use Mutexes in C for thread synchronization and delve into the concept of multithreading.">
 	<meta itemprop="datePublished" content="2023-06-29T00:00:00+00:00">
 	<meta itemprop="dateModified" content="2023-06-29T00:00:00+00:00">
-	<meta itemprop="wordCount" content="813">
+	<meta itemprop="wordCount" content="811">
 	<meta itemprop="image" content="https://blog.miguens.one/">
 	<meta itemprop="keywords" content="Devops,C_cpp">
 
@@ -195,7 +195,7 @@ In the world of programming, threads are a crucial concept that allows for concu
 <li>This mechanism ensures that once a thread has locked a piece of code, no other thread can execute the same region until it is unlocked by the thread that locked it【6†source】.</li>
 </ol>
 <p><strong>Initializing and Locking Mutexes</strong></p>
-<p>In C, a mutex is initialized and then locked by calling the following two functions from <code>&lt;pthread.h&gt;</code>:</p>
+<p>In C, a mutex is initialized and then locked by calling the following two functions:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">pthread_mutex_init</span>(<span style="color:#66d9ef">pthread_mutex_t</span> <span style="color:#f92672">*</span><span style="color:#66d9ef">restrict</span> mutex, <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">pthread_mutexattr_t</span> <span style="color:#f92672">*</span><span style="color:#66d9ef">restrict</span> attr);
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">pthread_mutex_lock</span>(<span style="color:#66d9ef">pthread_mutex_t</span> <span style="color:#f92672">*</span>mutex);
 </span></span></code></pre></div><p>The first function initializes a mutex, and through the second function, any critical region in the code can be locked.</p>
@@ -307,7 +307,7 @@ Job 2 finished
           <line x1="16" y1="17" x2="8" y2="17"></line>
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
-        813 Words
+        811 Words
       </p>
 
       <p>
