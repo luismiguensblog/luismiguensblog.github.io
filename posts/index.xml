@@ -5,8 +5,227 @@
         <description>Recent content in Posts on Luis Miguens Blog</description>
         <generator>Hugo -- gohugo.io</generator>
         <language>en-us</language>
-        <lastBuildDate>Mon, 19 Oct 2026 00:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
         <atom:link href="https://blog.miguens.one/posts/index.xml" rel="self" type="application/rss+xml" />
+        
+        <item>
+            <title>OPC UA Server Frameworks and SDKs for C&#43;&#43; and Python</title>
+            <link>https://blog.miguens.one/posts/2026/12/opc-ua-server-frameworks-and-sdks-for-c-and-python/</link>
+            <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+            
+            <guid>https://blog.miguens.one/posts/2026/12/opc-ua-server-frameworks-and-sdks-for-c-and-python/</guid>
+            <description>&lt;p&gt;OPC Unified Architecture (OPC UA) lets industrial equipment and software exchange data. An OPC UA server exposes an address space that clients can browse. Clients can read values, call methods and subscribe to changes. Publish/subscribe (PubSub) is a separate communication model in which publishers send messages to subscribers.&lt;/p&gt;
+&lt;p&gt;The target hardware, licence and required OPC UA capabilities narrow the choice. For example, a test rig can often use a small Python server. An embedded controller needs a server that fits its timing and memory limits.&lt;/p&gt;</description>
+            <content type="html"><![CDATA[<p>OPC Unified Architecture (OPC UA) lets industrial equipment and software exchange data. An OPC UA server exposes an address space that clients can browse. Clients can read values, call methods and subscribe to changes. Publish/subscribe (PubSub) is a separate communication model in which publishers send messages to subscribers.</p>
+<p>The target hardware, licence and required OPC UA capabilities narrow the choice. For example, a test rig can often use a small Python server. An embedded controller needs a server that fits its timing and memory limits.</p>
+<h2 id="1-choose-by-project-requirement">1. Choose by project requirement</h2>
+<p>Before you choose a software development kit (SDK), list the OPC UA roles and profiles your product needs. An OPC UA profile defines a set of capabilities that an implementation must support.</p>
+
+<div role="region" aria-label="OPC UA framework comparison" tabindex="0" style="overflow-x: auto">
+<table>
+	<thead>
+			<tr>
+					<th>Framework</th>
+					<th>Language and licence</th>
+					<th>OPC UA roles</th>
+					<th>Best fit</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>open62541</strong></td>
+					<td>C API, MPL 2.0</td>
+					<td>Server, client, PubSub</td>
+					<td>Portable open-source C or C++ applications</td>
+			</tr>
+			<tr>
+					<td><strong>Unified Automation C++ SDK</strong></td>
+					<td>C++, commercial</td>
+					<td>Server, client, PubSub add-on</td>
+					<td>Industrial C++ with vendor support</td>
+			</tr>
+			<tr>
+					<td><strong>Unified Automation High Performance SDK</strong></td>
+					<td>C99, commercial</td>
+					<td>Server, client, PubSub bundle</td>
+					<td>Embedded systems with memory or timing constraints</td>
+			</tr>
+			<tr>
+					<td><strong>Softing OPC UA C++ SDK</strong></td>
+					<td>C++, commercial</td>
+					<td>Server, client, PubSub</td>
+					<td>Industrial products that need integration or compliance assistance</td>
+			</tr>
+			<tr>
+					<td><strong>S2OPC</strong></td>
+					<td>C, Apache 2.0</td>
+					<td>Server, client, PubSub</td>
+					<td>Open-source embedded products with security requirements</td>
+			</tr>
+			<tr>
+					<td><strong>opcua-asyncio</strong></td>
+					<td>Python, LGPL 3.0 or later</td>
+					<td>Server, client, initial PubSub support</td>
+					<td>Test rigs, simulators and gateways</td>
+			</tr>
+			<tr>
+					<td><strong>python-opcua</strong></td>
+					<td>Python, LGPL 3.0</td>
+					<td>Server, client</td>
+					<td>Existing synchronous applications</td>
+			</tr>
+	</tbody>
+</table>
+
+</div>
+<p>If you need PubSub, specify both the transport and the message format. For example, UDP can carry binary messages based on the UA Datagram Protocol (UADP). MQTT can carry JSON messages through a broker. Check the exact combination on both ends.</p>
+<h2 id="2-c-and-c-options">2. C and C++ options</h2>
+<h3 id="open62541">open62541</h3>
+<p>open62541 is written in the common subset of C99 and C++98. It offers a C interface, so a C++ application can call it directly. CMake can package the library as a single <code>open62541.c</code> and <code>open62541.h</code> pair. Platform plugins handle networking and other operating system functions. Builds with encryption can use OpenSSL or Mbed TLS. The project publishes its source code and issue tracker, and o6 Automation offers commercial support.</p>
+<p>The build guide describes minimal configurations that can use less than 100 kB each of RAM and program storage. This figure depends on which features you enable, the information model and the number of connected clients. The OPC Foundation certified a sample server built with open62541 1.4 for the Standard Server 2017 profile.</p>
+<h3 id="unified-automation-c-sdk">Unified Automation C++ SDK</h3>
+<p>Unified Automation documents builds for Windows, Linux, QNX and VxWorks. Its C++ SDK uses CMake and supports OpenSSL. The public manual includes examples for data access, methods, events, alarms and conditions, and historical access. The SDK also lists durable subscriptions and central certificate management. The vendor offers evaluation, binary developer and source-code developer licences for the client and server SDK.</p>
+<p>The 2.x documentation covers binary PubSub over UDP and support for MQTT and JSON. The vendor sells PubSub as a source-code add-on or bundle. Confirm that the edition you plan to buy covers your target platform and transport. A C++ demo server from the vendor has passed OPC Foundation certification.</p>
+<h3 id="unified-automation-high-performance-sdk">Unified Automation High Performance SDK</h3>
+<p>This commercial C99 SDK targets embedded devices. It can run communication in one task with an asynchronous, non-blocking interface. You can configure memory pools and store the information model in flash memory. Unified Automation lists Linux, Windows, VxWorks, Zephyr and custom ports. It also offers a PubSub bundle.</p>
+<p>The vendor documents certification of the version 1.5.1 demo server for the Embedded 2017 UA Server profile. For a device with fixed deadlines, measure the effect of OPC UA traffic on the control task under load. A non-blocking interface alone cannot establish that the control task will meet its deadlines.</p>
+<h3 id="softing-opc-ua-c-sdk">Softing OPC UA C++ SDK</h3>
+<p>Softing supports Windows, Linux and VxWorks. Its datasheets list OPC UA over TCP and HTTPS for client/server communication. They also list UADP and MQTT with JSON for PubSub. The SDK supports certificate-based authentication, central certificate management and security policies based on RSA and elliptic curves.</p>
+<p>Softing offers evaluation packages, examples and a reference manual with the SDK. It also sells engineering, integration and compliance assistance. I would include it in a commercial evaluation when these services or its transport options are important. Softing describes the SDK as suitable for time-critical control. Check this claim with your own workload and hardware.</p>
+<h3 id="s2opc">S2OPC</h3>
+<p>S2OPC is an Apache 2.0 C toolkit from Systerel. It targets systems with safety, security or timing constraints. The C toolkit supports Linux, Windows, FreeRTOS and Zephyr. It provides PubSub over UDP, raw Ethernet and MQTT. The API documentation lists the PubSub library for POSIX platforms. Verify PubSub on the platform you plan to use. The Python binding, PyS2OPC, provides a client interface only.</p>
+<p>The OPC Foundation certified the S2OPC demo server for the Micro Embedded Device 2017 Server profile and additional capabilities. France&rsquo;s national cybersecurity agency, ANSSI, also awarded its First Level Security Certification (CSPN) to S2OPC version 1.3.1. Check the scope of each certificate against your version and configuration. Systerel offers commercial support and training. Expect to work with C APIs and XML configuration when you integrate the toolkit.</p>
+<h2 id="3-python-options">3. Python options</h2>
+<h3 id="opcua-asyncio">opcua-asyncio</h3>
+<p><code>opcua-asyncio</code> is the project name. Install and import it as <code>asyncua</code>. Version 2.2.0 requires Python 3.11 or later. It offers an asynchronous server and client and a synchronous wrapper. The server supports variables, methods, events, history, encryption and certificates. The 2.x releases include an initial PubSub implementation. Check the combinations it supports if your application depends on PubSub.</p>
+<p>The version 2.2.0 documentation still lists server alarms and views as gaps. Review the user and permission model if you need fine-grained access control. The project reports that caching the address space reduced a Raspberry Pi Model B server&rsquo;s startup time from about 125 seconds to 3.5 seconds on later starts. That figure measures startup only. The project gives no hard real-time guarantees.</p>
+<h3 id="python-opcua">python-opcua</h3>
+<p><code>python-opcua</code> is the older synchronous library. Install and import it as <code>opcua</code>. It provides client and server interfaces, including certificates, encryption and history. The maintainers have deprecated the library and recommend <code>opcua-asyncio</code>. Keep it for existing applications that cannot migrate yet. Try the synchronous wrapper in <code>asyncua</code> if you want to migrate without rewriting the application around <code>asyncio</code>.</p>
+<h2 id="4-minimal-server-examples">4. Minimal server examples</h2>
+<p>These examples show how to start and stop a server. Run them one at a time on a test machine. For deployment, configure certificates, trusted peers, user permissions and the security policies your clients require.</p>
+<h3 id="c-with-open62541">C++ with open62541</h3>
+<p>This example uses open62541 1.5 and changes the default listen address to the local machine. Save it as <code>server.cpp</code>. With the development library installed, build it with <code>c++ server.cpp $(pkg-config --cflags --libs open62541) -o server</code>. Run <code>./server</code> and connect a client to <code>opc.tcp://127.0.0.1:4840</code>. Press Ctrl+C to stop the server.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;open62541/server.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;open62541/server_config_default.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
+</span></span><span style="display:flex;"><span>    UA_Server<span style="color:#f92672">*</span> server <span style="color:#f92672">=</span> UA_Server_new();
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (<span style="color:#f92672">!</span>server) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    UA_ServerConfig<span style="color:#f92672">*</span> config <span style="color:#f92672">=</span> UA_Server_getConfig(server);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> UA_String address <span style="color:#f92672">=</span> UA_STRING_STATIC(<span style="color:#e6db74">&#34;opc.tcp://127.0.0.1:4840&#34;</span>);
+</span></span><span style="display:flex;"><span>    UA_String_clear(<span style="color:#f92672">&amp;</span>config<span style="color:#f92672">-&gt;</span>serverUrls[<span style="color:#ae81ff">0</span>]);
+</span></span><span style="display:flex;"><span>    UA_StatusCode status <span style="color:#f92672">=</span> UA_String_copy(<span style="color:#f92672">&amp;</span>address, <span style="color:#f92672">&amp;</span>config<span style="color:#f92672">-&gt;</span>serverUrls[<span style="color:#ae81ff">0</span>]);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (status <span style="color:#f92672">==</span> UA_STATUSCODE_GOOD) {
+</span></span><span style="display:flex;"><span>        status <span style="color:#f92672">=</span> UA_Server_runUntilInterrupt(server);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    UA_Server_delete(server);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> status <span style="color:#f92672">==</span> UA_STATUSCODE_GOOD <span style="color:#f92672">?</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">:</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h3 id="c-with-the-unified-automation-c-sdk">C++ with the Unified Automation C++ SDK</h3>
+<p>Use the vendor&rsquo;s Hello World Server project to build this example. It supplies the <code>OpcServer</code> utility. Run the program from the directory with the example <code>ServerConfig.xml</code>. The configuration sets the endpoint and certificate paths. Use a local test endpoint.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;cstdio&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;opcserver.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;uaplatformlayer.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;xmldocument.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
+</span></span><span style="display:flex;"><span>    UaXmlDocument<span style="color:#f92672">::</span>initParser();
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> status <span style="color:#f92672">=</span> UaPlatformLayer<span style="color:#f92672">::</span>init();
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (status <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>        OpcServer server;
+</span></span><span style="display:flex;"><span>        status <span style="color:#f92672">=</span> server.setServerConfig(UaString(<span style="color:#e6db74">&#34;./ServerConfig.xml&#34;</span>), UaString(<span style="color:#e6db74">&#34;.&#34;</span>));
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (status <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>            status <span style="color:#f92672">=</span> server.start();
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (status <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>            std<span style="color:#f92672">::</span>puts(<span style="color:#e6db74">&#34;Press Enter to stop the server.&#34;</span>);
+</span></span><span style="display:flex;"><span>            std<span style="color:#f92672">::</span>getchar();
+</span></span><span style="display:flex;"><span>            server.stop(<span style="color:#ae81ff">3</span>, UaLocalizedText(<span style="color:#e6db74">&#34;&#34;</span>, <span style="color:#e6db74">&#34;Shutdown requested&#34;</span>));
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    UaPlatformLayer<span style="color:#f92672">::</span>cleanup();
+</span></span><span style="display:flex;"><span>    UaXmlDocument<span style="color:#f92672">::</span>cleanupParser();
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> status <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">?</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">:</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>For Softing, use the sample server from its SDK package. For S2OPC, start with <code>toolkit_demo_server.c</code> and its XML configuration in the project repository.</p>
+<h3 id="python-with-opcua-asyncio">Python with opcua-asyncio</h3>
+<p>Install the package in a virtual environment with <code>python -m pip install asyncua==2.2.0</code>. Run the following script and connect to <code>opc.tcp://127.0.0.1:4840</code>. Under <code>Objects</code>, the <code>Demo</code> object contains a writable variable named <code>Value</code> with an initial value of <code>42</code>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> asyncio
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> asyncua <span style="color:#f92672">import</span> Server
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">async</span> <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">main</span>():
+</span></span><span style="display:flex;"><span>    server <span style="color:#f92672">=</span> Server()
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">await</span> server<span style="color:#f92672">.</span>init()
+</span></span><span style="display:flex;"><span>    server<span style="color:#f92672">.</span>set_endpoint(<span style="color:#e6db74">&#34;opc.tcp://127.0.0.1:4840&#34;</span>)
+</span></span><span style="display:flex;"><span>    namespace <span style="color:#f92672">=</span> <span style="color:#66d9ef">await</span> server<span style="color:#f92672">.</span>register_namespace(<span style="color:#e6db74">&#34;urn:example:opcua&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    demo <span style="color:#f92672">=</span> <span style="color:#66d9ef">await</span> server<span style="color:#f92672">.</span>nodes<span style="color:#f92672">.</span>objects<span style="color:#f92672">.</span>add_object(namespace, <span style="color:#e6db74">&#34;Demo&#34;</span>)
+</span></span><span style="display:flex;"><span>    value <span style="color:#f92672">=</span> <span style="color:#66d9ef">await</span> demo<span style="color:#f92672">.</span>add_variable(namespace, <span style="color:#e6db74">&#34;Value&#34;</span>, <span style="color:#ae81ff">42</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">await</span> value<span style="color:#f92672">.</span>set_writable()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">async</span> <span style="color:#66d9ef">with</span> server:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">await</span> asyncio<span style="color:#f92672">.</span>Event()<span style="color:#f92672">.</span>wait()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> __name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;__main__&#34;</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">try</span>:
+</span></span><span style="display:flex;"><span>        asyncio<span style="color:#f92672">.</span>run(main())
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">except</span> <span style="color:#a6e22e">KeyboardInterrupt</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">pass</span>
+</span></span></code></pre></div><h3 id="python-with-python-opcua">Python with python-opcua</h3>
+<p>The same example uses synchronous calls in the legacy library. Use it when you need to reproduce the behaviour of an existing <code>opcua</code> installation.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> time
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> opcua <span style="color:#f92672">import</span> Server
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>server <span style="color:#f92672">=</span> Server()
+</span></span><span style="display:flex;"><span>server<span style="color:#f92672">.</span>set_endpoint(<span style="color:#e6db74">&#34;opc.tcp://127.0.0.1:4840&#34;</span>)
+</span></span><span style="display:flex;"><span>namespace <span style="color:#f92672">=</span> server<span style="color:#f92672">.</span>register_namespace(<span style="color:#e6db74">&#34;urn:example:opcua&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>demo <span style="color:#f92672">=</span> server<span style="color:#f92672">.</span>get_objects_node()<span style="color:#f92672">.</span>add_object(namespace, <span style="color:#e6db74">&#34;Demo&#34;</span>)
+</span></span><span style="display:flex;"><span>value <span style="color:#f92672">=</span> demo<span style="color:#f92672">.</span>add_variable(namespace, <span style="color:#e6db74">&#34;Value&#34;</span>, <span style="color:#ae81ff">42</span>)
+</span></span><span style="display:flex;"><span>value<span style="color:#f92672">.</span>set_writable()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>server<span style="color:#f92672">.</span>start()
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">try</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
+</span></span><span style="display:flex;"><span>        time<span style="color:#f92672">.</span>sleep(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">except</span> <span style="color:#a6e22e">KeyboardInterrupt</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">pass</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">finally</span>:
+</span></span><span style="display:flex;"><span>    server<span style="color:#f92672">.</span>stop()
+</span></span></code></pre></div><h2 id="5-what-to-verify-before-you-commit">5. What to verify before you commit</h2>
+<p>The public sources describe features and build options. Comparable independent measurements of throughput and latency are scarce. Test the shortlisted options on the same target with the same workload.</p>
+<ol>
+<li><strong>Interoperability.</strong> Test the profiles and security settings with the clients you will use. For PubSub, test the exact transport and message format in the release and edition you plan to deploy.</li>
+<li><strong>Resources and timing.</strong> Use a representative address space, connection count and subscription load. Measure peak memory and the longest delays you observe. If the application has fixed deadlines, define how you will validate them on the target system.</li>
+<li><strong>Certification.</strong> A demo server certificate applies to the tested application and profile. Plan certification for your finished product if your requirements call for it.</li>
+<li><strong>Licence and support.</strong> Ask commercial vendors for a quote that covers development seats, source access, maintenance and any PubSub add-ons you need. Check the licence terms for your planned distribution.</li>
+</ol>
+<h2 id="conclusion">Conclusion</h2>
+<p>Use <strong>open62541</strong> for a portable open-source C or C++ server. Start with <strong>Unified Automation C++</strong> if you need a supported industrial SDK. Evaluate <strong>Softing</strong> when you need its transports or integration assistance. For an embedded device, shortlist <strong>Unified Automation High Performance</strong> if you can use a commercial licence, or <strong>S2OPC</strong> if you need an open-source toolkit with security certification evidence. Use <strong>opcua-asyncio</strong> for new Python work.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>OPC Foundation <a href="https://reference.opcfoundation.org/specs/OPC-10000-14">PubSub specification</a> and <a href="https://opcfoundation.org/certification/overview-benefits/">certification programme</a>.</li>
+<li>open62541 <a href="https://github.com/open62541/open62541/tree/v1.5.11">project and examples</a> and <a href="https://open62541.org/doc/v1.5.7/building.html#minimizing-the-binary-size">build guide</a>.</li>
+<li>Unified Automation <a href="https://www.unified-automation.com/products/server-sdk/c-ua-server-sdk.html">C++ SDK and licensing</a> and <a href="https://documentation.unified-automation.com/uasdkcpp/2.0.3/html/index.html">C++ SDK 2.0.3 manual</a>.</li>
+<li>Unified Automation <a href="https://www.unified-automation.com/products/server-sdk/highperf-ua-server-sdk.html">High Performance SDK</a> and <a href="https://documentation.unified-automation.com/uasdkhp/1.10.1/html/certification.html">demo server certification</a>.</li>
+<li>Softing <a href="https://industrial.softing.com/products/opc-ua-siemens-sdks/opc-ua-c-sdks-for-linux.html">C++ SDK, downloads and datasheets</a>.</li>
+<li>S2OPC <a href="https://systerel.gitlab.io/S2OPC/">toolkit documentation</a> and <a href="https://messervices.cyber.gouv.fr/visas/ANSSI-CSPN-2023-14-rapport.pdf">ANSSI certification report</a>.</li>
+<li>FreeOpcUa <a href="https://pypi.org/project/asyncua/2.2.0/"><code>asyncua</code> 2.2.0 documentation</a>, <a href="https://github.com/FreeOpcUa/opcua-asyncio/releases/tag/v2.0">PubSub release notes</a> and <a href="https://github.com/FreeOpcUa/python-opcua"><code>python-opcua</code> project</a>.</li>
+</ul>
+]]></content>
+        </item>
         
         <item>
             <title>glci vs gitlab-ci-local: Which Tool Should You Use?</title>

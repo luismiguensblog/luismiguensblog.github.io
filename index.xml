@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Mon, 19 Oct 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://blog.miguens.one/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>OPC UA Server Frameworks and SDKs for C&#43;&#43; and Python</title>
+				<link>https://blog.miguens.one/posts/2026/12/opc-ua-server-frameworks-and-sdks-for-c-and-python/</link>
+				<pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://blog.miguens.one/posts/2026/12/opc-ua-server-frameworks-and-sdks-for-c-and-python/</guid>
+				<description>&lt;p&gt;OPC Unified Architecture (OPC UA) lets industrial equipment and software exchange data. An OPC UA server exposes an address space that clients can browse. Clients can read values, call methods and subscribe to changes. Publish/subscribe (PubSub) is a separate communication model in which publishers send messages to subscribers.&lt;/p&gt;&#xA;&lt;p&gt;The target hardware, licence and required OPC UA capabilities narrow the choice. For example, a test rig can often use a small Python server. An embedded controller needs a server that fits its timing and memory limits.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>glci vs gitlab-ci-local: Which Tool Should You Use?</title>
 				<link>https://blog.miguens.one/posts/2026/10/glci-vs-gitlab-ci-local-which-tool-should-you-use/</link>
